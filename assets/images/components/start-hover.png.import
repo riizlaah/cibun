@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3xqpp8irue4"
-path="res://.godot/imported/main.png-beac2f0f48e72a1eb673e35dee8ec966.ctex"
+uid="uid://c132xrrdhjmlm"
+path="res://.godot/imported/start-hover.png-3f03011ae29911a603aab06cfe83da2c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/chars/koceng/main.png"
-dest_files=["res://.godot/imported/main.png-beac2f0f48e72a1eb673e35dee8ec966.ctex"]
+source_file="res://assets/images/components/start-hover.png"
+dest_files=["res://.godot/imported/start-hover.png-3f03011ae29911a603aab06cfe83da2c.ctex"]
 
 [params]
 

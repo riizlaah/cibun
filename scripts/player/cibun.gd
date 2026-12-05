@@ -3,7 +3,7 @@ extends CharacterBody2D
 signal interaction_changed(text: String)
 
 const SPEED_BASE := 240.0
-const SPEED_LATERAL := 280.0
+const SPEED_LATERAL := 260.0
 const DASH_MULTIPLIER := 2.0
 const DASH_DURATION := 0.35
 const DASH_COOLDOWN := 4.0
@@ -69,6 +69,7 @@ func _physics_process(delta: float) -> void:
 	velocity.y = Input.get_axis("move_up", "move_down") * SPEED_LATERAL * speed_multiplier
 	move_and_slide()
 	global_position.y = clampf(global_position.y, PLAY_TOP, PLAY_BOTTOM)
+	tween.set_speed_scale(velocity.length() / 220.0)
 
 	_refresh_interaction()
 	if Input.is_action_just_pressed("interact") and is_instance_valid(current_interaction):
@@ -85,14 +86,14 @@ func _loop_animation():
 	tween.set_loops()
 	# origin
 	tween.tween_property(part_sprites["front_left"], "rotation", val, 0.05)
-	tween.tween_property(part_sprites["back_right"], "rotation", val, 0.05)
+	tween.tween_property(part_sprites["back_right"], "rotation", -val, 0.05)
 	tween.tween_property(part_sprites["front_right"], "rotation", val, 0.05)
-	tween.tween_property(part_sprites["back_left"], "rotation", val, 0.05)
+	tween.tween_property(part_sprites["back_left"], "rotation", -val, 0.05)
 	# rev
 	tween.tween_property(part_sprites["front_left"], "rotation", -val, 0.05)
-	tween.tween_property(part_sprites["back_right"], "rotation", -val, 0.05)
+	tween.tween_property(part_sprites["back_right"], "rotation", val, 0.05)
 	tween.tween_property(part_sprites["front_right"], "rotation", -val, 0.05)
-	tween.tween_property(part_sprites["back_left"], "rotation", -val, 0.05)
+	tween.tween_property(part_sprites["back_left"], "rotation", val, 0.05)
 
 func _refresh_interaction() -> void:
 	var nearest: Area2D = null
@@ -176,6 +177,8 @@ func respawn(position: Vector2) -> void:
 	dash_cooldown_left = 0.0
 	sacrifice_cooldown_left = 0.0
 	current_interaction = null
+	blood_particle.emitting = false
+	blood_particle.hide()
 	_set_prompt("")
 	_sync_parts(GameState.lost_parts)
 	_update_speed()
