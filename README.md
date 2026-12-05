@@ -29,11 +29,11 @@ Perspective: top-down
     Hanya bisa mengorbankan 4 kaki dan 1 ekor. Jika mengorbankan ekor, perhatian predator, khususnya kucing langsung teralihkan ke ekor, tidak ada dampak langsung kecuali kehilangan umpan utama.
     Namun, jika mengorbankan kaki, maka kecepatan berkurang 1/4 dari kecepatan aslinya.
 2. Food & Regrowth Resource:
-    Ada 2 jenis makanan yang bisa didapat, yaitu makanan biasa dan makanan pemulih. Makanan biasa hanya bisa meningkatkan progres pertumbuhan untuk membuka fase selanjutnya. Sementara, makanan pemulih hanya bisa memulihkan satu bagian tertentu (memulihkan bagian yang pertama hilang)
+    Ada 2 jenis makanan yang bisa didapat, yaitu makanan biasa dan makanan pemulih. Makanan biasa hanya bisa meningkatkan progres pertumbuhan untuk membuka fase selanjutnya. Sementara, makanan pemulih hanya bisa memulihkan satu bagian tertentu (memulihkan bagian yang terakhir hilang)
 
 ## Kontrol
 Cibun terus bergerak maju tanpa perlu kontrol tambahan, jadi pemain hanya bisa menggerakkannya ke kiri/kanan
-- Bergerak kiri/kanan: A/D atau left/right arrow
+- Bergerak kiri/kanan: W/S atau up/down arrow
 - Dash: Shift; Berlari (2x kecepatan saat ini) dengan cooldown 4 detik
 - Interact untuk mengambil makanan: E
 - Sacrifice: Q; Urutan: dari belakang (ekor, kaki kiri belakang, kaki kanan belakang, kaki kiri depan, kaki kanan depan)
