@@ -1,0 +1,140 @@
+extends Node
+
+signal growth_changed(value: float, max_value: float)
+signal parts_changed(lost_parts: Array)
+signal part_lost(part_id: String)
+signal part_restored(part_id: String)
+signal checkpoint_activated(position: Vector2)
+signal all_legs_lost
+signal stage_completed
+
+enum RunState { RUNNING, GAME_OVER, STAGE_COMPLETE }
+
+const GROWTH_MAX := 100.0
+const FOOD_GROWTH := 10.0
+const START_POSITION := Vector2(0.0, 360.0)
+
+const PART_ORDER := ["tail", "back_left", "back_right", "front_left", "front_right"]
+const LEG_PARTS := ["back_left", "back_right", "front_left", "front_right"]
+const PART_NAMES := {
+	"tail": "Ekor",
+	"back_left": "Kaki 1",
+	"back_right": "Kaki 2",
+	"front_left": "Kaki 3",
+	"front_right": "Kaki 4",
+}
+
+var run_state: int = RunState.RUNNING
+var run_active := false
+var growth := 0.0
+var lost_parts: Array[String] = []
+var food_collected := 0
+
+var has_checkpoint := false
+var checkpoint_position := START_POSITION
+var checkpoint_snapshot: Dictionary = {}
+
+
+func start_new_run() -> void:
+	run_state = RunState.RUNNING
+	run_active = true
+	growth = 0.0
+	food_collected = 0
+	lost_parts.clear()
+	has_checkpoint = false
+	checkpoint_position = START_POSITION
+	checkpoint_snapshot.clear()
+	growth_changed.emit(growth, GROWTH_MAX)
+	parts_changed.emit(lost_parts)
+
+
+func legs_lost() -> int:
+	var count := 0
+	for part in lost_parts:
+		if part in LEG_PARTS:
+			count += 1
+	return count
+
+
+func speed_multiplier() -> float:
+	return maxf(0.0, 1.0 - 0.25 * legs_lost())
+
+
+func add_growth(amount: float) -> void:
+	if run_state != RunState.RUNNING:
+		return
+	growth = minf(GROWTH_MAX, growth + amount)
+	growth_changed.emit(growth, GROWTH_MAX)
+	if growth >= GROWTH_MAX:
+		run_state = RunState.STAGE_COMPLETE
+		stage_completed.emit()
+
+
+func collect_food(food_type: String) -> void:
+	if run_state != RunState.RUNNING:
+		return
+	food_collected += 1
+	if food_type == "restorative":
+		restore_last_lost()
+	else:
+		add_growth(FOOD_GROWTH)
+
+
+func sacrifice_next() -> String:
+	if run_state != RunState.RUNNING:
+		return ""
+	if lost_parts.size() >= PART_ORDER.size():
+		return ""
+
+	var part: String = PART_ORDER[lost_parts.size()]
+	lost_parts.append(part)
+	parts_changed.emit(lost_parts)
+	part_lost.emit(part)
+
+	if legs_lost() >= 4:
+		run_state = RunState.GAME_OVER
+		all_legs_lost.emit()
+
+	return part
+
+
+func restore_last_lost() -> String:
+	if lost_parts.is_empty():
+		return ""
+
+	var part: String = lost_parts.pop_back()
+	parts_changed.emit(lost_parts)
+	part_restored.emit(part)
+	return part
+
+
+func activate_checkpoint(position: Vector2) -> void:
+	if run_state != RunState.RUNNING:
+		return
+
+	checkpoint_position = position
+	has_checkpoint = true
+	checkpoint_snapshot = {
+		"position": position,
+		"growth": growth,
+		"lost_parts": lost_parts.duplicate(),
+	}
+	checkpoint_activated.emit(position)
+
+
+func restore_checkpoint() -> Vector2:
+	if has_checkpoint:
+		growth = float(checkpoint_snapshot.get("growth", 0.0))
+		lost_parts.clear()
+		for part in checkpoint_snapshot.get("lost_parts", []):
+			lost_parts.append(String(part))
+		checkpoint_position = checkpoint_snapshot.get("position", START_POSITION)
+	else:
+		growth = 0.0
+		lost_parts.clear()
+		checkpoint_position = START_POSITION
+
+	run_state = RunState.RUNNING
+	growth_changed.emit(growth, GROWTH_MAX)
+	parts_changed.emit(lost_parts)
+	return checkpoint_position

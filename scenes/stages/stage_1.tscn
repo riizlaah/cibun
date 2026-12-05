@@ -1,3 +1,49 @@
-[gd_scene format=3 uid="uid://ds6c4y00x5ydi"]
+[gd_scene format=3 uid="uid://cv6d5motfjts7"]
 
-[node name="Stage1" type="Node2D" unique_id=1269908872]
+[ext_resource type="Script" uid="uid://dydhjoxybanx0" path="res://scripts/stages/stage_1.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bscgf1okpb6c8" path="res://scenes/player/cibun.tscn" id="3"]
+[ext_resource type="Script" uid="uid://l3r1swel37gg" path="res://scripts/world/world.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ui.tscn" id="5"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_k45mu"]
+load_path = "res://.godot/imported/leaves.png-3a9e9e46955775c2b171b3fb4eb2bb34.ctex"
+
+[node name="Stage1" type="Node2D" unique_id=837933521]
+script = ExtResource("1")
+
+[node name="Sky" type="CanvasLayer" parent="." unique_id=2141014984]
+layer = -100
+
+[node name="ColorRect" type="ColorRect" parent="Sky" unique_id=128572553]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.1, 0.04, 1)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=993581523]
+z_index = -50
+scroll_scale = Vector2(0.25, 0.25)
+repeat_size = Vector2(1344, 0)
+repeat_times = 3
+
+[node name="Leaves" type="Sprite2D" parent="Background" unique_id=1791448360]
+position = Vector2(-32, -18)
+scale = Vector2(0.35, 0.35)
+texture = SubResource("CompressedTexture2D_k45mu")
+centered = false
+
+[node name="World" type="Node2D" parent="." unique_id=1490636496]
+script = ExtResource("4")
+
+[node name="Player" parent="." unique_id=221766050 instance=ExtResource("3")]
+position = Vector2(0, 360)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=327546680]
+position = Vector2(220, 360)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="UI" parent="." unique_id=874193017 instance=ExtResource("5")]

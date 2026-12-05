@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cikj8hvqgjklw"]
+
+[ext_resource type="Script" uid="uid://bgbju2s5ax75e" path="res://scripts/props/rock.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dr6mxlnfmwymq" path="res://assets/images/circle-obstacle.png" id="2"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rock"]
+radius = 340.0
+
+[node name="Rock" type="StaticBody2D" unique_id=386587338]
+z_index = 3
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1304414923]
+texture = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=77006879]
+shape = SubResource("CircleShape2D_rock")
