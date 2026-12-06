@@ -125,19 +125,22 @@ func _try_sacrifice() -> void:
 
 	sacrifice_cooldown_left = SACRIFICE_COOLDOWN
 	var sprite: Sprite2D = part_sprites[part]
-	_spawn_dropped_part(sprite)
+	_spawn_dropped_part(sprite, part)
 	_sync_parts(GameState.lost_parts)
 	_update_speed()
 
 
-func _spawn_dropped_part(sprite: Sprite2D) -> void:
+func _spawn_dropped_part(sprite: Sprite2D, part: String) -> void:
 	var drop := Sprite2D.new()
 	drop.texture = sprite.texture
 	drop.flip_h = sprite.flip_h
 	drop.flip_v = sprite.flip_v
 	drop.offset = sprite.offset
 	drop.z_index = 5
+	drop.set_meta("part", part)
 	drop.add_to_group("dropped_part")
+	if part == "tail":
+		drop.add_to_group("dropped_tail")
 	get_parent().add_child(drop)
 	drop.global_transform = sprite.global_transform
 	blood_particle.global_position = sprite.global_position

@@ -33,6 +33,7 @@ func _on_retry_requested() -> void:
 	var respawn_position := GameState.restore_checkpoint()
 	player.respawn(respawn_position)
 	world.reset_foods()
+	world.reset_cats()
 	ui.hide_game_over()
 	ui.refresh()
 	ui.show_toast("Kembali ke checkpoint")

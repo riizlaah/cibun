@@ -4,6 +4,7 @@ const LOG_TEXTURE := preload("res://assets/images/tree1.png")
 const ROCK_SCENE := preload("res://scenes/props/rock.tscn")
 const FOOD_SCENE := preload("res://scenes/props/food.tscn")
 const CHECKPOINT_SCENE := preload("res://scenes/props/checkpoint.tscn")
+const CAT_SCENE := preload("res://scenes/enemies/cat.tscn")
 
 const LOG_SCALE := 0.32
 const LOG_WIDTH := 3840.0 * LOG_SCALE
@@ -21,13 +22,23 @@ const CHECKPOINT_FIRST_X := 3000.0
 const CHECKPOINT_SPACING := 3600.0
 const CHECKPOINT_CLEAR_RADIUS := 260.0
 
+const CAT_FIRST_X := 4200.0
+const CAT_SPACING_MIN := 3000.0
+const CAT_SPACING_MAX := 4500.0
+const CAT_CLEAR_RADIUS := 190.0
+const CAT_CHECKPOINT_CLEAR := 480.0
+const OBSTACLE_FOOD_CLEAR := 170.0
+const OBSTACLE_SAFE_LANE_GAP := 2
+
 @export var rng_seed := 20261205
 
 var rng := RandomNumberGenerator.new()
 var player: Node2D = null
 var segments: Array[Dictionary] = []
+var cats: Array[Node2D] = []
 var next_x := 0.0
 var next_checkpoint_x := CHECKPOINT_FIRST_X
+var next_cat_x := CAT_FIRST_X
 var next_segment_index := 0
 var started := false
 
@@ -41,8 +52,14 @@ func initialize(new_player: Node2D) -> void:
 			segment.node.queue_free()
 	segments.clear()
 
+	for cat in cats:
+		if is_instance_valid(cat):
+			cat.queue_free()
+	cats.clear()
+
 	next_x = -LOG_STEP * 2.0
 	next_checkpoint_x = CHECKPOINT_FIRST_X
+	next_cat_x = CAT_FIRST_X
 	next_segment_index = 0
 	started = true
 	_spawn_until(player.global_position.x + SEGMENT_AHEAD)
@@ -53,6 +70,7 @@ func _process(_delta: float) -> void:
 		return
 	_spawn_until(player.global_position.x + SEGMENT_AHEAD)
 	_prune_segments()
+	_prune_cats()
 
 
 func _spawn_until(target_x: float) -> void:
@@ -92,6 +110,7 @@ func _spawn_segment(x_start: float) -> void:
 	var safe_lane := rng.randi_range(0, LANES - 1)
 	var obstacles: Array[Vector2] = []
 	_spawn_obstacles(props, x_start, x_end, safe_lane, checkpoint_local_x, obstacles)
+	_spawn_cat_if_needed(x_start, x_end, checkpoint_local_x, obstacles)
 	_spawn_food(props, x_start, x_end, safe_lane, checkpoint_local_x, obstacles)
 
 	segments.append({
@@ -141,7 +160,7 @@ func _spawn_obstacles(
 
 func _try_add_rock(props: Node2D, position: Vector2, obstacles: Array[Vector2]) -> void:
 	for existing in obstacles:
-		if existing.distance_to(position) < 90.0:
+		if existing.distance_to(position) < 140.0:
 			return
 
 	var rock := ROCK_SCENE.instantiate()
@@ -153,8 +172,62 @@ func _try_add_rock(props: Node2D, position: Vector2, obstacles: Array[Vector2]) 
 	else:
 		rock.variant = 2
 	props.add_child(rock)
-	rock.position = position * (rock.get_scale_by_variant() + Vector2.ONE)
+	rock.position = position
 	obstacles.append(position)
+
+
+func _spawn_cat_if_needed(
+	x_start: float,
+	x_end: float,
+	checkpoint_local_x: float,
+	obstacles: Array[Vector2]
+) -> void:
+	if next_cat_x < x_start or next_cat_x >= x_end:
+		return
+
+	if checkpoint_local_x >= 0.0:
+		next_cat_x = x_end + rng.randf_range(CAT_SPACING_MIN, CAT_SPACING_MAX)
+		return
+
+	var attempts := 0
+	while _near_checkpoint(next_cat_x) and attempts < 4:
+		next_cat_x += rng.randf_range(CAT_SPACING_MIN, CAT_SPACING_MAX)
+		attempts += 1
+	if next_cat_x < x_start or next_cat_x >= x_end:
+		return
+
+	var local_x := next_cat_x - x_start
+	var spot := _find_cat_spot(local_x, obstacles)
+	_spawn_cat(Vector2(x_start + spot.x, spot.y))
+	next_cat_x += rng.randf_range(CAT_SPACING_MIN, CAT_SPACING_MAX)
+
+
+func _near_checkpoint(x: float) -> bool:
+	var index := roundi((x - CHECKPOINT_FIRST_X) / CHECKPOINT_SPACING)
+	var checkpoint_x := CHECKPOINT_FIRST_X + float(index) * CHECKPOINT_SPACING
+	return absf(x - checkpoint_x) < CAT_CHECKPOINT_CLEAR
+
+
+func _find_cat_spot(local_x: float, obstacles: Array[Vector2]) -> Vector2:
+	for attempt in 10:
+		var lane := rng.randi_range(0, LANES - 1)
+		var spot := Vector2(local_x, lane_y(lane))
+		var blocked := false
+		for obstacle in obstacles:
+			if obstacle.distance_to(spot) < CAT_CLEAR_RADIUS:
+				blocked = true
+				break
+		if not blocked:
+			return spot
+
+	return Vector2(local_x, lane_y(rng.randi_range(0, LANES - 1)))
+
+
+func _spawn_cat(position: Vector2) -> void:
+	var cat: Node2D = CAT_SCENE.instantiate()
+	cat.position = position
+	add_child(cat)
+	cats.append(cat)
 
 
 func _spawn_food(
@@ -204,7 +277,7 @@ func _find_food_spot(
 
 		var blocked := false
 		for obstacle in obstacles:
-			if obstacle.distance_to(spot) < 100.0:
+			if obstacle.distance_to(spot) < OBSTACLE_FOOD_CLEAR:
 				blocked = true
 				break
 		if blocked:
@@ -222,11 +295,14 @@ func _find_food_spot(
 	return Vector2.INF
 
 
-func _random_lane_excluding(excluded_a: int, excluded_b: int = -1) -> int:
+func _random_lane_excluding(safe_lane: int, excluded_lane: int = -1) -> int:
 	var available: Array[int] = []
 	for lane in LANES:
-		if lane != excluded_a and lane != excluded_b:
-			available.append(lane)
+		if absi(lane - safe_lane) < OBSTACLE_SAFE_LANE_GAP:
+			continue
+		if lane == excluded_lane:
+			continue
+		available.append(lane)
 	if available.is_empty():
 		return -1
 	return available[rng.randi_range(0, available.size() - 1)]
@@ -248,6 +324,25 @@ func _reset_foods_in(node: Node) -> void:
 			child.reset()
 		else:
 			_reset_foods_in(child)
+
+
+func reset_cats() -> void:
+	for cat in cats:
+		if is_instance_valid(cat):
+			cat.reset_cat()
+
+
+func _prune_cats() -> void:
+	if not is_instance_valid(player):
+		return
+
+	var limit := player.global_position.x - 2200.0
+	for i in range(cats.size() - 1, -1, -1):
+		var cat := cats[i]
+		if not is_instance_valid(cat) or cat.global_position.x < limit:
+			cats.remove_at(i)
+			if is_instance_valid(cat):
+				cat.queue_free()
 
 
 func _prune_segments() -> void:

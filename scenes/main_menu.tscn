@@ -1,7 +1,10 @@
 [gd_scene format=3 uid="uid://uwb21wgxxqq8"]
 
 [ext_resource type="Script" uid="uid://bv6yxqic2otv2" path="res://scripts/main_menu.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://bjy08vh30x0hh" path="res://assets/images/leaves.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/images/main_menu_bg.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/images/components/start.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/images/components/start-hover.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/images/components/start-clicked.png" id="5"]
 
 [node name="MainMenu" type="Control" unique_id=271128927]
 layout_mode = 3
@@ -23,67 +26,22 @@ texture = ExtResource("2")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Dim" type="ColorRect" parent="." unique_id=1830098206]
+[node name="StartButton" type="TextureButton" parent="." unique_id=433966102]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -190.0
+offset_right = 200.0
+offset_bottom = -100.0
 grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.02, 0.05, 0.01, 0.55)
-
-[node name="Center" type="CenterContainer" parent="." unique_id=1084022364]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="Center" unique_id=1135892663]
-custom_minimum_size = Vector2(420, 320)
-layout_mode = 2
-
-[node name="VBox" type="VBoxContainer" parent="Center/Panel" unique_id=729486940]
-layout_mode = 2
-theme_override_constants/separation = 14
-alignment = 1
-
-[node name="Title" type="Label" parent="Center/Panel/VBox" unique_id=1577949039]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 1, 0.6, 1)
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.01, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 58
-text = "CIBUN"
-horizontal_alignment = 1
-
-[node name="Subtitle" type="Label" parent="Center/Panel/VBox" unique_id=2136183908]
-layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Survival Adventure - Gamitech Gamejam 2026"
-horizontal_alignment = 1
-
-[node name="Hint" type="Label" parent="Center/Panel/VBox" unique_id=259354088]
-custom_minimum_size = Vector2(210, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.88, 0.72, 1)
-theme_override_font_sizes/font_size = 14
-text = "W/S atau panah: gerak   |   Shift: dash   |   E: ambil
-Q: sacrifice   |   Esc: pause"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="Spacer" type="Control" parent="Center/Panel/VBox" unique_id=692444842]
-custom_minimum_size = Vector2(0, 10)
-layout_mode = 2
-
-[node name="StartButton" type="Button" parent="Center/Panel/VBox" unique_id=433966102]
-custom_minimum_size = Vector2(300, 48)
-layout_mode = 2
-text = "Mulai"
-
-[node name="QuitButton" type="Button" parent="Center/Panel/VBox" unique_id=1853831206]
-custom_minimum_size = Vector2(300, 44)
-layout_mode = 2
-text = "Keluar"
+grow_vertical = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("3")
+texture_hover = ExtResource("4")
+texture_pressed = ExtResource("5")
+ignore_texture_size = true
+stretch_mode = 5

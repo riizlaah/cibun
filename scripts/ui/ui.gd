@@ -4,6 +4,16 @@ signal retry_requested
 signal restart_requested
 signal main_menu_requested
 
+const TUTORIAL_STEP_TIME := 2.0
+const TUTORIAL_STEPS := [
+	"Cibun bergerak maju otomatis",
+	"W / S atau Panah: bergerak naik & turun",
+	"Shift: dash 2x kecepatan (cooldown 4 detik)",
+	"E: ambil makanan",
+	"Q: korbankan bagian tubuh",
+	"Esc: pause",
+]
+
 @onready var growth_bar: ProgressBar = $HUD/GrowthPanel/VBox/GrowthBar
 @onready var growth_value: Label = $HUD/GrowthPanel/VBox/GrowthValue
 @onready var dash_label: Label = $HUD/StatusPanel/VBox/DashLabel
@@ -17,11 +27,18 @@ signal main_menu_requested
 @onready var front_right_label: Label = $HUD/PartsPanel/HBox/FrontRightLabel
 @onready var pause_overlay: Control = $PauseOverlay
 @onready var game_over_overlay: Control = $GameOverOverlay
+@onready var game_over_subtitle: Label = $GameOverOverlay/Panel/VBox/Subtitle
 @onready var complete_overlay: Control = $StageCompleteOverlay
+@onready var tutorial_panel: PanelContainer = $HUD/TutorialPanel
+@onready var tutorial_step: Label = $HUD/TutorialPanel/VBox/StepLabel
+@onready var tutorial_text: Label = $HUD/TutorialPanel/VBox/Text
 
 var player: Node = null
 var toast_tween: Tween = null
 var part_labels: Dictionary = {}
+var tutorial_active := false
+var tutorial_index := 0
+var tutorial_time_left := 0.0
 
 
 func _ready() -> void:
@@ -53,6 +70,7 @@ func _ready() -> void:
 	complete_overlay.hide()
 	interact_prompt.hide()
 	toast.hide()
+	tutorial_panel.hide()
 	refresh()
 
 
@@ -61,9 +79,10 @@ func initialize(new_player: Node) -> void:
 	if not player.interaction_changed.is_connected(_on_interaction_changed):
 		player.interaction_changed.connect(_on_interaction_changed)
 	refresh()
+	_start_tutorial()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if is_instance_valid(player):
 		var distance := int(maxf(0.0, player.global_position.x) / 100.0)
 		distance_label.text = "%d m" % distance
@@ -73,6 +92,47 @@ func _process(_delta: float) -> void:
 		else:
 			dash_label.text = "Dash: %.1f s" % player.dash_cooldown_remaining()
 			dash_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.35, 1.0))
+	_update_tutorial(delta)
+
+
+func _start_tutorial() -> void:
+	tutorial_active = true
+	tutorial_index = 0
+	tutorial_time_left = TUTORIAL_STEP_TIME
+	_show_tutorial_step()
+	tutorial_panel.show()
+
+
+func _update_tutorial(delta: float) -> void:
+	if not tutorial_active:
+		return
+	if GameState.run_state != GameState.RunState.RUNNING:
+		stop_tutorial()
+		return
+	if get_tree().paused:
+		return
+
+	tutorial_time_left -= delta
+	if tutorial_time_left > 0.0:
+		return
+
+	tutorial_index += 1
+	if tutorial_index >= TUTORIAL_STEPS.size():
+		stop_tutorial()
+		return
+
+	tutorial_time_left += TUTORIAL_STEP_TIME
+	_show_tutorial_step()
+
+
+func _show_tutorial_step() -> void:
+	tutorial_step.text = "TUTORIAL %d / %d" % [tutorial_index + 1, TUTORIAL_STEPS.size()]
+	tutorial_text.text = TUTORIAL_STEPS[tutorial_index]
+
+
+func stop_tutorial() -> void:
+	tutorial_active = false
+	tutorial_panel.hide()
 
 
 func refresh() -> void:
@@ -125,12 +185,15 @@ func show_toast(text: String) -> void:
 func _on_stage_completed() -> void:
 	get_tree().paused = true
 	interact_prompt.hide()
+	stop_tutorial()
 	complete_overlay.show()
 
 
 func _on_all_legs_lost() -> void:
 	get_tree().paused = true
 	interact_prompt.hide()
+	stop_tutorial()
+	game_over_subtitle.text = GameState.game_over_reason
 	game_over_overlay.show()
 
 
@@ -174,6 +237,7 @@ func _on_main_menu_pressed() -> void:
 
 func hide_game_over() -> void:
 	game_over_overlay.hide()
+	stop_tutorial()
 	_resume()
 
 

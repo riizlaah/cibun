@@ -29,6 +29,7 @@ var run_active := false
 var growth := 0.0
 var lost_parts: Array[String] = []
 var food_collected := 0
+var game_over_reason := "Semua kaki Cibun hilang."
 
 var has_checkpoint := false
 var checkpoint_position := START_POSITION
@@ -40,6 +41,7 @@ func start_new_run() -> void:
 	run_active = true
 	growth = 0.0
 	food_collected = 0
+	game_over_reason = "Semua kaki Cibun hilang."
 	lost_parts.clear()
 	has_checkpoint = false
 	checkpoint_position = START_POSITION
@@ -92,10 +94,19 @@ func sacrifice_next() -> String:
 	part_lost.emit(part)
 
 	if legs_lost() >= 4:
+		game_over_reason = "Semua kaki Cibun hilang."
 		run_state = RunState.GAME_OVER
 		all_legs_lost.emit()
 
 	return part
+
+
+func fail_run(reason: String) -> void:
+	if run_state != RunState.RUNNING:
+		return
+	game_over_reason = reason
+	run_state = RunState.GAME_OVER
+	all_legs_lost.emit()
 
 
 func restore_last_lost() -> String:

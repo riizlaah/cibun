@@ -21,6 +21,18 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tutorial"]
+bg_color = Color(0.04, 0.08, 0.02, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.6, 0.25, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="UI" type="CanvasLayer" unique_id=1511902397]
 process_mode = 3
 layer = 10
@@ -162,6 +174,40 @@ text = "[E]  Ambil makanan"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="TutorialPanel" type="PanelContainer" parent="HUD" unique_id=1029784011]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 16.0
+offset_right = 320.0
+offset_bottom = 82.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tutorial")
+
+[node name="VBox" type="VBoxContainer" parent="HUD/TutorialPanel" unique_id=1421536701]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="StepLabel" type="Label" parent="HUD/TutorialPanel/VBox" unique_id=1866124771]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+text = "TUTORIAL 1 / 6"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="HUD/TutorialPanel/VBox" unique_id=1728300958]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 1, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.02, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 17
+text = "Cibun bergerak maju otomatis"
+horizontal_alignment = 1
+
 [node name="Toast" type="Label" parent="HUD" unique_id=1035086498]
 visible = false
 layout_mode = 1
@@ -169,9 +215,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220.0
-offset_top = 78.0
+offset_top = 92.0
 offset_right = 220.0
-offset_bottom = 112.0
+offset_bottom = 126.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.8, 1, 0.65, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.02, 1)
