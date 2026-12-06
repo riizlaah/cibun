@@ -2,17 +2,10 @@ extends CanvasLayer
 
 signal retry_requested
 signal restart_requested
+signal run_restart_requested
 signal main_menu_requested
 
-const TUTORIAL_STEP_TIME := 2.0
-const TUTORIAL_STEPS := [
-	"Cibun bergerak maju otomatis",
-	"W / S atau Panah: bergerak naik & turun",
-	"Shift: dash 2x kecepatan (cooldown 4 detik)",
-	"E: ambil makanan",
-	"Q: korbankan bagian tubuh",
-	"Esc: pause",
-]
+const DEFAULT_TUTORIAL_STEP_TIME := 3.0
 
 @onready var growth_bar: ProgressBar = $HUD/GrowthPanel/VBox/GrowthBar
 @onready var growth_value: Label = $HUD/GrowthPanel/VBox/GrowthValue
@@ -32,13 +25,20 @@ const TUTORIAL_STEPS := [
 @onready var tutorial_panel: PanelContainer = $HUD/TutorialPanel
 @onready var tutorial_step: Label = $HUD/TutorialPanel/VBox/StepLabel
 @onready var tutorial_text: Label = $HUD/TutorialPanel/VBox/Text
+@onready var complete_title: Label = $StageCompleteOverlay/Panel/VBox/Title
+@onready var complete_subtitle: Label = $StageCompleteOverlay/Panel/VBox/Subtitle
+@onready var complete_restart: Button = $StageCompleteOverlay/Panel/VBox/RestartButton
 
 var player: Node = null
+var config: Dictionary = {}
+var tutorial_steps: Array = []
+var tutorial_step_time := DEFAULT_TUTORIAL_STEP_TIME
 var toast_tween: Tween = null
 var part_labels: Dictionary = {}
 var tutorial_active := false
 var tutorial_index := 0
 var tutorial_time_left := 0.0
+var seen_hints: Dictionary = {}
 
 
 func _ready() -> void:
@@ -53,16 +53,18 @@ func _ready() -> void:
 
 	GameState.growth_changed.connect(_on_growth_changed)
 	GameState.parts_changed.connect(_on_parts_changed)
+	GameState.part_lost.connect(_on_part_lost)
+	GameState.part_restored.connect(_on_part_restored)
 	GameState.checkpoint_activated.connect(_on_checkpoint_activated)
-	GameState.stage_completed.connect(_on_stage_completed)
 	GameState.all_legs_lost.connect(_on_all_legs_lost)
+	GameState.predator_alerted.connect(_on_predator_alerted)
 
 	$PauseOverlay/Panel/VBox/ResumeButton.pressed.connect(_on_resume_pressed)
 	$PauseOverlay/Panel/VBox/RestartButton.pressed.connect(_on_restart_pressed)
 	$PauseOverlay/Panel/VBox/MainMenuButton.pressed.connect(_on_main_menu_pressed)
 	$GameOverOverlay/Panel/VBox/RetryButton.pressed.connect(_on_retry_pressed)
 	$GameOverOverlay/Panel/VBox/MainMenuButton.pressed.connect(_on_main_menu_pressed)
-	$StageCompleteOverlay/Panel/VBox/RestartButton.pressed.connect(_on_restart_pressed)
+	$StageCompleteOverlay/Panel/VBox/RestartButton.pressed.connect(_on_run_restart_pressed)
 	$StageCompleteOverlay/Panel/VBox/MainMenuButton.pressed.connect(_on_main_menu_pressed)
 
 	pause_overlay.hide()
@@ -74,12 +76,15 @@ func _ready() -> void:
 	refresh()
 
 
-func initialize(new_player: Node) -> void:
+func initialize(new_player: Node, new_config: Dictionary) -> void:
 	player = new_player
+	config = new_config
+	tutorial_steps = config.get("tutorial_steps", [])
+	tutorial_step_time = float(config.get("tutorial_step_time", DEFAULT_TUTORIAL_STEP_TIME))
+	seen_hints.clear()
 	if not player.interaction_changed.is_connected(_on_interaction_changed):
 		player.interaction_changed.connect(_on_interaction_changed)
 	refresh()
-	_start_tutorial()
 
 
 func _process(delta: float) -> void:
@@ -95,10 +100,12 @@ func _process(delta: float) -> void:
 	_update_tutorial(delta)
 
 
-func _start_tutorial() -> void:
+func start_tutorial() -> void:
+	if tutorial_steps.is_empty():
+		return
 	tutorial_active = true
 	tutorial_index = 0
-	tutorial_time_left = TUTORIAL_STEP_TIME
+	tutorial_time_left = tutorial_step_time
 	_show_tutorial_step()
 	tutorial_panel.show()
 
@@ -117,17 +124,17 @@ func _update_tutorial(delta: float) -> void:
 		return
 
 	tutorial_index += 1
-	if tutorial_index >= TUTORIAL_STEPS.size():
+	if tutorial_index >= tutorial_steps.size():
 		stop_tutorial()
 		return
 
-	tutorial_time_left += TUTORIAL_STEP_TIME
+	tutorial_time_left = tutorial_step_time
 	_show_tutorial_step()
 
 
 func _show_tutorial_step() -> void:
-	tutorial_step.text = "TUTORIAL %d / %d" % [tutorial_index + 1, TUTORIAL_STEPS.size()]
-	tutorial_text.text = TUTORIAL_STEPS[tutorial_index]
+	tutorial_step.text = "TUTORIAL %d / %d" % [tutorial_index + 1, tutorial_steps.size()]
+	tutorial_text.text = String(tutorial_steps[tutorial_index])
 
 
 func stop_tutorial() -> void:
@@ -136,7 +143,7 @@ func stop_tutorial() -> void:
 
 
 func refresh() -> void:
-	_on_growth_changed(GameState.growth, GameState.GROWTH_MAX)
+	_on_growth_changed(GameState.growth, GameState.growth_target)
 	_on_parts_changed(GameState.lost_parts)
 
 
@@ -170,22 +177,58 @@ func _on_checkpoint_activated(_position: Vector2) -> void:
 	show_toast("Checkpoint tersimpan")
 
 
-func show_toast(text: String) -> void:
+func _on_part_lost(part: String) -> void:
+	if GameState.current_stage != 2:
+		return
+	if part == "tail":
+		_hint("tail_lost", "Ekor hilang. Kucing tidak bisa dialihkan lagi.")
+	elif part in GameState.LEG_PARTS:
+		_hint("leg_lost", "Kaki hilang: kecepatan turun 25%.")
+
+
+func _on_part_restored(part: String) -> void:
+	show_toast("Bagian dipulihkan: %s" % GameState.PART_NAMES.get(part, part), 1.8)
+
+
+func _on_predator_alerted(kind: String) -> void:
+	if GameState.current_stage == 2:
+		if kind == "cat":
+			_hint("cat_alert", "Kucing mengejar! Tekan Q untuk mengorbankan ekor.", 3.5)
+		elif kind == "bird":
+			_hint("bird_alert", "Bayangan burung! Berpindah lane untuk menghindar.", 3.0)
+	elif GameState.current_stage == 3 and kind == "snake":
+		_hint("snake_alert", "Semak bergetar! Ular akan menyerang.", 3.0)
+
+
+func _hint(key: String, text: String, duration: float = 3.0) -> void:
+	if seen_hints.has(key):
+		return
+	seen_hints[key] = true
+	show_toast(text, duration)
+
+
+func show_toast(text: String, duration: float = 1.4) -> void:
 	if toast_tween != null and toast_tween.is_valid():
 		toast_tween.kill()
 	toast.text = text
 	toast.modulate.a = 1.0
 	toast.show()
 	toast_tween = create_tween()
-	toast_tween.tween_interval(1.4)
+	toast_tween.tween_interval(duration)
 	toast_tween.tween_property(toast, "modulate:a", 0.0, 0.5)
 	toast_tween.tween_callback(toast.hide)
 
 
-func _on_stage_completed() -> void:
-	get_tree().paused = true
+func on_stage_completed() -> void:
 	interact_prompt.hide()
 	stop_tutorial()
+
+
+func show_ending() -> void:
+	complete_title.text = "Cibun Dewasa"
+	complete_subtitle.text = "Cibun tumbuh dewasa dan menemukan pasangannya."
+	complete_restart.text = "Main Lagi"
+	get_tree().paused = true
 	complete_overlay.show()
 
 
@@ -229,6 +272,10 @@ func _on_retry_pressed() -> void:
 
 func _on_restart_pressed() -> void:
 	restart_requested.emit()
+
+
+func _on_run_restart_pressed() -> void:
+	run_restart_requested.emit()
 
 
 func _on_main_menu_pressed() -> void:

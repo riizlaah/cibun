@@ -3,16 +3,24 @@ extends CharacterBody2D
 signal interaction_changed(text: String)
 
 const SPEED_BASE := 240.0
+const SPEED_BACK := 144.0
 const SPEED_LATERAL := 260.0
 const DASH_MULTIPLIER := 2.0
 const DASH_DURATION := 0.35
 const DASH_COOLDOWN := 4.0
 const SACRIFICE_COOLDOWN := 0.45
+const WEB_SLOW := 0.75
+const TONGUE_LENGTH := 293.0
+const TONGUE_BASE := 18.0
+const TONGUE_REST_SCALE := 0.06
+const TONGUE_EXTEND_SCALE := 0.2
 const PLAY_TOP := 150.0
 const PLAY_BOTTOM := 570.0
 
 @onready var rig: Node2D = $Rig
 @onready var interact_area: Area2D = $InteractArea
+@onready var web_detector: Area2D = $WebDetector
+@onready var tongue: Sprite2D = $Rig/Tongue
 @onready var part_sprites: Dictionary = {
 	"tail": $Rig/Tail,
 	"back_left": $Rig/BackLeft,
@@ -30,11 +38,13 @@ var current_interaction: Area2D = null
 var last_prompt := ""
 var bob_time := 0.0
 var tween: Tween
+var tongue_tween: Tween = null
 
 
 func _ready() -> void:
 	add_to_group("player")
 	GameState.parts_changed.connect(_on_parts_changed)
+	tongue.hide()
 	_sync_parts(GameState.lost_parts)
 	_update_speed()
 	_loop_animation()
@@ -57,23 +67,32 @@ func _physics_process(delta: float) -> void:
 	if sacrifice_cooldown_left > 0.0:
 		sacrifice_cooldown_left = maxf(0.0, sacrifice_cooldown_left - delta)
 
-	if Input.is_action_just_pressed("dash") and dash_cooldown_left <= 0.0:
+	var reversing := Input.is_action_pressed("move_back")
+	if Input.is_action_just_pressed("dash") and dash_cooldown_left <= 0.0 and not reversing:
 		dash_timer = DASH_DURATION
 		dash_cooldown_left = DASH_COOLDOWN
 
-	var forward_speed := SPEED_BASE * speed_multiplier
-	if dash_timer > 0.0:
-		forward_speed *= DASH_MULTIPLIER
+	var movement_mult := speed_multiplier * _web_slow_factor()
+	if reversing:
+		dash_timer = 0.0
+		velocity.x = -SPEED_BACK * movement_mult
+	else:
+		var forward_speed := SPEED_BASE * movement_mult
+		if dash_timer > 0.0:
+			forward_speed *= DASH_MULTIPLIER
+		velocity.x = forward_speed
 
-	velocity.x = forward_speed
-	velocity.y = Input.get_axis("move_up", "move_down") * SPEED_LATERAL * speed_multiplier
+	velocity.y = Input.get_axis("move_up", "move_down") * SPEED_LATERAL * movement_mult
 	move_and_slide()
 	global_position.y = clampf(global_position.y, PLAY_TOP, PLAY_BOTTOM)
+	global_position.x = maxf(global_position.x, 0.0)
 	tween.set_speed_scale(velocity.length() / 220.0)
 
 	_refresh_interaction()
 	if Input.is_action_just_pressed("interact") and is_instance_valid(current_interaction):
+		var target := current_interaction.global_position
 		current_interaction.collect()
+		_play_tongue(target)
 		current_interaction = null
 		_set_prompt("")
 
@@ -118,7 +137,42 @@ func _set_prompt(text: String) -> void:
 	interaction_changed.emit(text)
 
 
+func _web_slow_factor() -> float:
+	if not is_instance_valid(web_detector):
+		return 1.0
+	for area in web_detector.get_overlapping_areas():
+		if area.is_in_group("web"):
+			return WEB_SLOW
+	return 1.0
+
+
+func _play_tongue(target_global: Vector2) -> void:
+	if tongue_tween != null and tongue_tween.is_valid():
+		tongue_tween.kill()
+
+	var direction := rig.to_local(target_global).normalized()
+	if direction.length() < 0.01:
+		direction = Vector2(0.0, -1.0)
+	var rest_center := TONGUE_BASE + TONGUE_LENGTH * TONGUE_REST_SCALE * 0.5
+	var extend_center := TONGUE_BASE + TONGUE_LENGTH * TONGUE_EXTEND_SCALE * 0.5
+
+	tongue.rotation = direction.angle() + PI * 0.5
+	tongue.position = direction * rest_center
+	tongue.scale = Vector2(0.1, TONGUE_REST_SCALE)
+	tongue.modulate.a = 0.95
+	tongue.show()
+
+	tongue_tween = create_tween()
+	tongue_tween.tween_property(tongue, "scale:y", TONGUE_EXTEND_SCALE, 0.09)
+	tongue_tween.parallel().tween_property(tongue, "position", direction * extend_center, 0.09)
+	tongue_tween.tween_property(tongue, "scale:y", TONGUE_REST_SCALE, 0.12)
+	tongue_tween.parallel().tween_property(tongue, "position", direction * rest_center, 0.12)
+	tongue_tween.tween_callback(tongue.hide)
+
+
 func _try_sacrifice() -> void:
+	if GameState.current_stage == 1:
+		return
 	var part: String = GameState.sacrifice_next()
 	if part.is_empty():
 		return
@@ -148,11 +202,11 @@ func _spawn_dropped_part(sprite: Sprite2D, part: String) -> void:
 	blood_particle.emitting = true
 	#print(blood_particle.visible, blood_particle.emitting)
 
-	var tween := drop.create_tween()
-	tween.tween_interval(4.0)
-	tween.tween_property(drop, "modulate:a", 0.0, 1.5)
-	tween.tween_callback(drop.queue_free)
-	tween.tween_callback(func(): 
+	var tween1 := drop.create_tween()
+	tween1.tween_interval(4.0)
+	tween1.tween_property(drop, "modulate:a", 0.0, 1.5)
+	tween1.tween_callback(drop.queue_free)
+	tween1.tween_callback(func(): 
 		blood_particle.hide()
 		blood_particle.emitting = false
 		)
@@ -173,15 +227,21 @@ func _update_speed() -> void:
 	speed_multiplier = GameState.speed_multiplier()
 
 
-func respawn(position: Vector2) -> void:
-	global_position = position
+func respawn(pos: Vector2) -> void:
+	global_position = pos
 	velocity = Vector2.ZERO
+	for drop in get_tree().get_nodes_in_group("dropped_part"):
+		if is_instance_valid(drop):
+			drop.queue_free()
 	dash_timer = 0.0
 	dash_cooldown_left = 0.0
 	sacrifice_cooldown_left = 0.0
 	current_interaction = null
 	blood_particle.emitting = false
 	blood_particle.hide()
+	if tongue_tween != null and tongue_tween.is_valid():
+		tongue_tween.kill()
+	tongue.hide()
 	_set_prompt("")
 	_sync_parts(GameState.lost_parts)
 	_update_speed()

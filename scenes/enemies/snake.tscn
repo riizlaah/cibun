@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://c4u2x744i03gd"]
+
+[ext_resource type="Script" uid="uid://b30kpkirhcn4e" path="res://scripts/enemies/snake.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b1nknb2isnhgt" path="res://assets/images/chars/ular/ular.png" id="2"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_snake"]
+radius = 15.0
+height = 190.0
+
+[node name="Snake" type="Node2D" unique_id=1689609120]
+z_index = 7
+script = ExtResource("1")
+
+[node name="Body" type="Node2D" parent="." unique_id=803270860]
+
+[node name="Sprite" type="Sprite2D" parent="Body" unique_id=1375470202]
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("2")
+
+[node name="CatchArea" type="Area2D" parent="Body" unique_id=1560369830]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/CatchArea" unique_id=1256551715]
+position = Vector2(-1, -66)
+shape = SubResource("CapsuleShape2D_snake")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dr6mxlnfmwymq"
-path="res://.godot/imported/circle-obstacle.png-a8df157856dc34712e25d73321c7bb58.ctex"
+uid="uid://b82k3bjmvhxem"
+path="res://.godot/imported/ulat.png-024eae4aeb09ec92290241437e66de4c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/circle-obstacle.png"
-dest_files=["res://.godot/imported/circle-obstacle.png-a8df157856dc34712e25d73321c7bb58.ctex"]
+source_file="res://assets/images/foods/ulat/ulat.png"
+dest_files=["res://.godot/imported/ulat.png-024eae4aeb09ec92290241437e66de4c.ctex"]
 
 [params]
 

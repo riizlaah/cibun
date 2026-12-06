@@ -1,10 +1,14 @@
 extends Node2D
 
 const LOG_TEXTURE := preload("res://assets/images/tree1.png")
-const ROCK_SCENE := preload("res://scenes/props/rock.tscn")
+const MUSHROOM_SCENE := preload("res://scenes/obstacles/mushroom.tscn")
+const BUSH_SCENE := preload("res://scenes/obstacles/bush.tscn")
+const WEB_SCENE := preload("res://scenes/obstacles/web.tscn")
 const FOOD_SCENE := preload("res://scenes/props/food.tscn")
 const CHECKPOINT_SCENE := preload("res://scenes/props/checkpoint.tscn")
 const CAT_SCENE := preload("res://scenes/enemies/cat.tscn")
+const BIRD_SCENE := preload("res://scenes/enemies/bird.tscn")
+const SNAKE_SCENE := preload("res://scenes/enemies/snake.tscn")
 
 const LOG_SCALE := 0.32
 const LOG_WIDTH := 3840.0 * LOG_SCALE
@@ -22,29 +26,33 @@ const CHECKPOINT_FIRST_X := 3000.0
 const CHECKPOINT_SPACING := 3600.0
 const CHECKPOINT_CLEAR_RADIUS := 260.0
 
-const CAT_FIRST_X := 4200.0
-const CAT_SPACING_MIN := 3000.0
-const CAT_SPACING_MAX := 4500.0
 const CAT_CLEAR_RADIUS := 190.0
 const CAT_CHECKPOINT_CLEAR := 480.0
-const OBSTACLE_FOOD_CLEAR := 170.0
+const OBSTACLE_FOOD_CLEAR := 150.0
 const OBSTACLE_SAFE_LANE_GAP := 2
+const OBSTACLE_MIN_DISTANCE := 130.0
+const FOOD_MIN_DISTANCE := 85.0
 
 @export var rng_seed := 20261205
 
 var rng := RandomNumberGenerator.new()
 var player: Node2D = null
+var stage_config: Dictionary = {}
 var segments: Array[Dictionary] = []
 var cats: Array[Node2D] = []
+var birds: Array[Node2D] = []
+var snakes: Array[Node2D] = []
 var next_x := 0.0
 var next_checkpoint_x := CHECKPOINT_FIRST_X
-var next_cat_x := CAT_FIRST_X
+var next_cat_x := INF
+var next_bird_x := INF
 var next_segment_index := 0
 var started := false
 
 
-func initialize(new_player: Node2D) -> void:
+func initialize(new_player: Node2D, config: Dictionary) -> void:
 	player = new_player
+	stage_config = config
 	rng.seed = rng_seed
 
 	for segment in segments:
@@ -52,14 +60,12 @@ func initialize(new_player: Node2D) -> void:
 			segment.node.queue_free()
 	segments.clear()
 
-	for cat in cats:
-		if is_instance_valid(cat):
-			cat.queue_free()
-	cats.clear()
+	_clear_predators()
 
 	next_x = -LOG_STEP * 2.0
 	next_checkpoint_x = CHECKPOINT_FIRST_X
-	next_cat_x = CAT_FIRST_X
+	next_cat_x = float(config.get("cat_first_x", 5200.0)) if config.get("cats_enabled", false) else INF
+	next_bird_x = float(config.get("bird_first_x", 7000.0)) if config.get("birds_enabled", false) else INF
 	next_segment_index = 0
 	started = true
 	_spawn_until(player.global_position.x + SEGMENT_AHEAD)
@@ -69,8 +75,9 @@ func _process(_delta: float) -> void:
 	if not started or not is_instance_valid(player):
 		return
 	_spawn_until(player.global_position.x + SEGMENT_AHEAD)
+	_maybe_spawn_bird()
 	_prune_segments()
-	_prune_cats()
+	_prune_predators()
 
 
 func _spawn_until(target_x: float) -> void:
@@ -90,6 +97,7 @@ func _spawn_segment(x_start: float) -> void:
 	log_sprite.centered = false
 	log_sprite.scale = Vector2(LOG_SCALE, LOG_SCALE)
 	log_sprite.position = Vector2(0.0, LOG_Y)
+	log_sprite.modulate = stage_config.get("log_modulate", Color.WHITE)
 	log_sprite.z_index = 0
 	segment_node.add_child(log_sprite)
 
@@ -133,47 +141,86 @@ func _spawn_obstacles(
 	if x_start < 400.0 or checkpoint_local_x >= 0.0:
 		return
 
-	var count := 1 if x_start < 3200.0 else rng.randi_range(1, 2)
-	if rng.randf() < 0.18:
+	var min_count := int(stage_config.get("obstacle_min", 1))
+	var max_count := int(stage_config.get("obstacle_max", 1))
+	var count := rng.randi_range(min_count, max_count)
+	if rng.randf() < float(stage_config.get("obstacle_none_chance", 0.18)):
 		count = 0
-	if count == 0:
+	if count <= 0:
 		return
 
 	var usable := LOG_WIDTH - 600.0
+	var web_chance := float(stage_config.get("web_chance", 0.0))
+	var bush_chance := float(stage_config.get("bush_chance", 0.5))
 	for i in count:
-		var x := 300.0 + (float(i) + 0.5) * usable / float(count)
-		x += rng.randf_range(-70.0, 70.0)
-		x = clampf(x, 220.0, LOG_WIDTH - 220.0)
+		var local_x := 300.0 + (float(i) + 0.5) * usable / float(count)
+		local_x += rng.randf_range(-70.0, 70.0)
+		local_x = clampf(local_x, 220.0, LOG_WIDTH - 220.0)
+		var global_x := x_start + local_x
 
-		var lane := _random_lane_excluding(safe_lane)
-		_try_add_rock(props, Vector2(x, lane_y(lane)), obstacles)
+		var kind := "mushroom"
+		var roll := rng.randf()
+		if roll < web_chance:
+			kind = "web"
+		elif roll < web_chance + bush_chance:
+			kind = "bush"
 
-		if rng.randf() < 0.28:
-			var second_lane := _random_lane_excluding(safe_lane, lane)
-			if second_lane >= 0:
-				_try_add_rock(
+		var lane := rng.randi_range(0, LANES - 1) if kind == "web" else _random_lane_excluding(safe_lane)
+		if lane < 0:
+			continue
+
+		var obstacle := _try_add_obstacle(props, Vector2(local_x, lane_y(lane)), obstacles, kind)
+		if obstacle == null:
+			continue
+
+		if kind == "web":
+			if rng.randf() < float(stage_config.get("web_spider_chance", 0.0)):
+				var web_restorative := _roll_restorative()
+				_spawn_food_at(
 					props,
-					Vector2(x + rng.randf_range(-45.0, 45.0), lane_y(second_lane)),
-					obstacles
+					obstacle.position + Vector2(0.0, -8.0),
+					"laba-laba",
+					web_restorative,
+					"web"
 				)
+		elif kind == "bush":
+			var snake_from := float(stage_config.get("snake_from_x", 3500.0))
+			if global_x >= snake_from and rng.randf() < float(stage_config.get("snake_bush_chance", 0.0)):
+				_spawn_snake(props, obstacle)
 
 
-func _try_add_rock(props: Node2D, position: Vector2, obstacles: Array[Vector2]) -> void:
+func _try_add_obstacle(
+	props: Node2D,
+	pos: Vector2,
+	obstacles: Array[Vector2],
+	kind: String
+) -> Node2D:
 	for existing in obstacles:
-		if existing.distance_to(position) < 140.0:
-			return
+		if existing.distance_to(pos) < OBSTACLE_MIN_DISTANCE:
+			return null
 
-	var rock := ROCK_SCENE.instantiate()
-	var roll := rng.randi_range(0, 99)
-	if roll < 45:
-		rock.variant = 0
-	elif roll < 75:
-		rock.variant = 1
-	else:
-		rock.variant = 2
-	props.add_child(rock)
-	rock.position = position
-	obstacles.append(position)
+	var scene: PackedScene
+	match kind:
+		"bush":
+			scene = BUSH_SCENE
+		"web":
+			scene = WEB_SCENE
+		_:
+			scene = MUSHROOM_SCENE
+
+	var obstacle: Node2D = scene.instantiate()
+	props.add_child(obstacle)
+	obstacle.position = pos
+	obstacles.append(pos)
+	return obstacle
+
+
+func _spawn_snake(props: Node2D, bush: Node2D) -> void:
+	var snake: Node2D = SNAKE_SCENE.instantiate()
+	snake.position = bush.position
+	props.add_child(snake)
+	snake.setup(bush, float(stage_config.get("snake_telegraph", 0.9)))
+	snakes.append(snake)
 
 
 func _spawn_cat_if_needed(
@@ -182,16 +229,24 @@ func _spawn_cat_if_needed(
 	checkpoint_local_x: float,
 	obstacles: Array[Vector2]
 ) -> void:
+	if not stage_config.get("cats_enabled", false):
+		return
 	if next_cat_x < x_start or next_cat_x >= x_end:
 		return
 
 	if checkpoint_local_x >= 0.0:
-		next_cat_x = x_end + rng.randf_range(CAT_SPACING_MIN, CAT_SPACING_MAX)
+		next_cat_x = x_end + rng.randf_range(
+			float(stage_config.get("cat_spacing_min", 3500.0)),
+			float(stage_config.get("cat_spacing_max", 5000.0))
+		)
 		return
 
 	var attempts := 0
 	while _near_checkpoint(next_cat_x) and attempts < 4:
-		next_cat_x += rng.randf_range(CAT_SPACING_MIN, CAT_SPACING_MAX)
+		next_cat_x += rng.randf_range(
+			float(stage_config.get("cat_spacing_min", 3500.0)),
+			float(stage_config.get("cat_spacing_max", 5000.0))
+		)
 		attempts += 1
 	if next_cat_x < x_start or next_cat_x >= x_end:
 		return
@@ -199,7 +254,10 @@ func _spawn_cat_if_needed(
 	var local_x := next_cat_x - x_start
 	var spot := _find_cat_spot(local_x, obstacles)
 	_spawn_cat(Vector2(x_start + spot.x, spot.y))
-	next_cat_x += rng.randf_range(CAT_SPACING_MIN, CAT_SPACING_MAX)
+	next_cat_x += rng.randf_range(
+		float(stage_config.get("cat_spacing_min", 3500.0)),
+		float(stage_config.get("cat_spacing_max", 5000.0))
+	)
 
 
 func _near_checkpoint(x: float) -> bool:
@@ -223,11 +281,36 @@ func _find_cat_spot(local_x: float, obstacles: Array[Vector2]) -> Vector2:
 	return Vector2(local_x, lane_y(rng.randi_range(0, LANES - 1)))
 
 
-func _spawn_cat(position: Vector2) -> void:
+func _spawn_cat(pos: Vector2) -> void:
 	var cat: Node2D = CAT_SCENE.instantiate()
-	cat.position = position
+	cat.position = pos
 	add_child(cat)
+	cat.configure(float(stage_config.get("cat_speed_mult", 1.0)))
 	cats.append(cat)
+
+
+func _maybe_spawn_bird() -> void:
+	if not stage_config.get("birds_enabled", false):
+		return
+	if not is_instance_valid(player):
+		return
+	if player.global_position.x < next_bird_x:
+		return
+
+	var telegraph := float(stage_config.get("bird_telegraph", 1.4))
+	var target := player.global_position + Vector2(240.0 * telegraph, 0.0)
+	target.y = clampf(target.y, PLAY_TOP, PLAY_BOTTOM)
+
+	var bird: Node2D = BIRD_SCENE.instantiate()
+	bird.position = target
+	bird.telegraph_time = telegraph
+	add_child(bird)
+	birds.append(bird)
+
+	next_bird_x = player.global_position.x + rng.randf_range(
+		float(stage_config.get("bird_spacing_min", 6000.0)),
+		float(stage_config.get("bird_spacing_max", 8000.0))
+	)
 
 
 func _spawn_food(
@@ -248,15 +331,52 @@ func _spawn_food(
 		if spot == Vector2.INF:
 			continue
 
-		var food_type := "normal"
-		if not GameState.lost_parts.is_empty() and rng.randf() < 0.25:
-			food_type = "restorative"
+		var species := _pick_food_species()
+		var restorative := _roll_restorative()
 
-		var food := FOOD_SCENE.instantiate()
-		props.add_child(food)
-		food.position = spot
-		food.setup(food_type, rng.randf() * TAU)
+		_spawn_food_at(props, spot, species, restorative, "free")
 		placed.append(spot)
+
+
+func _spawn_food_at(
+	props: Node2D,
+	pos: Vector2,
+	species: String,
+	restorative: bool,
+	variant: String
+) -> void:
+	var food := FOOD_SCENE.instantiate()
+	props.add_child(food)
+	food.position = pos
+	food.setup(species, restorative, rng.randf() * TAU, variant)
+
+
+func _roll_restorative() -> bool:
+	var chance := float(stage_config.get("restorative_chance", 0.0))
+	if chance <= 0.0 or GameState.lost_parts.is_empty():
+		return false
+	return rng.randf() < chance
+
+
+func _pick_food_species() -> String:
+	var species: Array = stage_config.get("food_species", ["nyamuk", "semut"])
+	if species.is_empty():
+		return "nyamuk"
+	var weights: Array = stage_config.get("food_weights", [])
+
+	var total := 0.0
+	for i in species.size():
+		total += float(weights[i]) if i < weights.size() else 1.0
+	if total <= 0.0:
+		return String(species[0])
+
+	var roll := rng.randf() * total
+	for i in species.size():
+		var weight := float(weights[i]) if i < weights.size() else 1.0
+		roll -= weight
+		if roll <= 0.0:
+			return String(species[i])
+	return String(species[species.size() - 1])
 
 
 func _find_food_spot(
@@ -284,7 +404,7 @@ func _find_food_spot(
 			continue
 
 		for other in placed:
-			if other.distance_to(spot) < 75.0:
+			if other.distance_to(spot) < FOOD_MIN_DISTANCE:
 				blocked = true
 				break
 		if blocked:
@@ -326,23 +446,62 @@ func _reset_foods_in(node: Node) -> void:
 			_reset_foods_in(child)
 
 
-func reset_cats() -> void:
+func reset_predators(respawn_x: float) -> void:
 	for cat in cats:
 		if is_instance_valid(cat):
 			cat.reset_cat()
+	for bird in birds:
+		if is_instance_valid(bird):
+			bird.queue_free()
+	birds.clear()
+	for snake in snakes:
+		if is_instance_valid(snake):
+			snake.reset_snake()
+
+	if stage_config.get("birds_enabled", false):
+		next_bird_x = maxf(next_bird_x, respawn_x + 1200.0)
 
 
-func _prune_cats() -> void:
+func _clear_predators() -> void:
+	for cat in cats:
+		if is_instance_valid(cat):
+			cat.queue_free()
+	cats.clear()
+	for bird in birds:
+		if is_instance_valid(bird):
+			bird.queue_free()
+	birds.clear()
+	for snake in snakes:
+		if is_instance_valid(snake):
+			snake.queue_free()
+	snakes.clear()
+
+
+func _prune_predators() -> void:
 	if not is_instance_valid(player):
 		return
-
 	var limit := player.global_position.x - 2200.0
+
 	for i in range(cats.size() - 1, -1, -1):
 		var cat := cats[i]
 		if not is_instance_valid(cat) or cat.global_position.x < limit:
 			cats.remove_at(i)
 			if is_instance_valid(cat):
 				cat.queue_free()
+
+	for i in range(birds.size() - 1, -1, -1):
+		var bird := birds[i]
+		if not is_instance_valid(bird) or bird.global_position.x < limit:
+			birds.remove_at(i)
+			if is_instance_valid(bird):
+				bird.queue_free()
+
+	for i in range(snakes.size() - 1, -1, -1):
+		var snake := snakes[i]
+		if not is_instance_valid(snake) or snake.global_position.x < limit:
+			snakes.remove_at(i)
+			if is_instance_valid(snake):
+				snake.queue_free()
 
 
 func _prune_segments() -> void:

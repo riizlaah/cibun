@@ -24,6 +24,7 @@ var state := State.SLEEPING
 var spawn_position := Vector2.ZERO
 var player: Node2D = null
 var base_scale := Vector2.ONE
+var chase_speed := CHASE_SPEED
 var wake_timer := 0.0
 var give_up_timer := 0.0
 var distraction_timer := 0.0
@@ -59,7 +60,8 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.SLEEPING:
 			velocity = Vector2.ZERO
-			if global_position.distance_to(player.global_position) <= WAKE_RADIUS:
+			var dist_x = (player.global_position.x - global_position.x)
+			if (float(WAKE_RADIUS) / 2) < dist_x && dist_x < WAKE_RADIUS:
 				_wake()
 		State.WAKING:
 			velocity = Vector2.ZERO
@@ -88,7 +90,7 @@ func _update_chase(delta: float) -> void:
 	else:
 		give_up_timer = 0.0
 
-	velocity = to_player.normalized() * CHASE_SPEED
+	velocity = to_player.normalized() * chase_speed
 	_face(to_player)
 
 
@@ -114,7 +116,7 @@ func _update_distraction(delta: float) -> void:
 	if to_target.length() <= DISTRACTION_REACH:
 		velocity = Vector2.ZERO
 	else:
-		velocity = to_target.normalized() * CHASE_SPEED
+		velocity = to_target.normalized() * chase_speed
 		_face(to_target)
 
 
@@ -130,6 +132,7 @@ func _wake() -> void:
 	give_up_timer = 0.0
 	alert.text = "!"
 	alert.show()
+	GameState.notify_predator("cat")
 
 
 func _enter_distraction(fallback_position: Vector2) -> void:
@@ -167,11 +170,15 @@ func _on_part_lost(part: String) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if state == State.DISTRACTED:
+	if state != State.WAKING and state != State.CHASING:
 		return
 	if body.is_in_group("player"):
 		velocity = Vector2.ZERO
 		GameState.fail_run("Cibun tertangkap kucing!")
+
+
+func configure(speed_mult: float) -> void:
+	chase_speed = CHASE_SPEED * speed_mult
 
 
 func reset_cat() -> void:
@@ -213,17 +220,17 @@ func _update_animation(delta: float) -> void:
 		sprite.position.y = 0.0
 
 
-func _draw() -> void:
-	if state == State.SLEEPING:
-		return
-	var pulse := 0.5 + 0.5 * sin(elapsed * 8.0)
-	draw_circle(Vector2.ZERO, 48.0, Color(1.0, 0.25, 0.1, 0.05 + 0.04 * pulse))
-	draw_arc(
-		Vector2.ZERO,
-		46.0,
-		0.0,
-		TAU,
-		40,
-		Color(1.0, 0.35, 0.2, 0.35 + 0.25 * pulse),
-		2.0
-	)
+#func _draw() -> void:
+	#if state == State.SLEEPING:
+		#return
+	#var pulse := 0.5 + 0.5 * sin(elapsed * 8.0)
+	#draw_circle(Vector2.ZERO, 48.0, Color(1.0, 0.25, 0.1, 0.05 + 0.04 * pulse))
+	#draw_arc(
+		#Vector2.ZERO,
+		#46.0,
+		#0.0,
+		#TAU,
+		#40,
+		#Color(1.0, 0.35, 0.2, 0.35 + 0.25 * pulse),
+		#2.0
+	#)

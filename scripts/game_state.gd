@@ -7,12 +7,14 @@ signal part_restored(part_id: String)
 signal checkpoint_activated(position: Vector2)
 signal all_legs_lost
 signal stage_completed
+signal predator_alerted(kind: String)
+
+#const StageConfig = preload("res://scripts/stages/stage_config.gd")
 
 enum RunState { RUNNING, GAME_OVER, STAGE_COMPLETE }
 
-const GROWTH_MAX := 100.0
-const FOOD_GROWTH := 10.0
 const START_POSITION := Vector2(0.0, 360.0)
+const STAGE_COUNT := 3
 
 const PART_ORDER := ["tail", "back_left", "back_right", "front_left", "front_right"]
 const LEG_PARTS := ["back_left", "back_right", "front_left", "front_right"]
@@ -26,7 +28,10 @@ const PART_NAMES := {
 
 var run_state: int = RunState.RUNNING
 var run_active := false
+var current_stage := 1
 var growth := 0.0
+var growth_target := 70.0
+var stage_config: Dictionary = {}
 var lost_parts: Array[String] = []
 var food_collected := 0
 var game_over_reason := "Semua kaki Cibun hilang."
@@ -37,17 +42,31 @@ var checkpoint_snapshot: Dictionary = {}
 
 
 func start_new_run() -> void:
-	run_state = RunState.RUNNING
-	run_active = true
-	growth = 0.0
+	lost_parts.clear()
 	food_collected = 0
 	game_over_reason = "Semua kaki Cibun hilang."
-	lost_parts.clear()
+	enter_stage(1)
+
+
+func enter_stage(index: int) -> void:
+	current_stage = clampi(index, 1, STAGE_COUNT)
+	stage_config = StageConfig.get_stage(current_stage)
+	growth_target = float(stage_config.get("growth_target", 100.0))
+	growth = 0.0
+	run_state = RunState.RUNNING
+	run_active = true
 	has_checkpoint = false
 	checkpoint_position = START_POSITION
 	checkpoint_snapshot.clear()
-	growth_changed.emit(growth, GROWTH_MAX)
+	growth_changed.emit(growth, growth_target)
 	parts_changed.emit(lost_parts)
+
+
+func advance_stage() -> bool:
+	if current_stage >= STAGE_COUNT:
+		return false
+	enter_stage(current_stage + 1)
+	return true
 
 
 func legs_lost() -> int:
@@ -65,21 +84,23 @@ func speed_multiplier() -> float:
 func add_growth(amount: float) -> void:
 	if run_state != RunState.RUNNING:
 		return
-	growth = minf(GROWTH_MAX, growth + amount)
-	growth_changed.emit(growth, GROWTH_MAX)
-	if growth >= GROWTH_MAX:
+	growth = minf(growth_target, growth + amount)
+	growth_changed.emit(growth, growth_target)
+	if growth >= growth_target:
 		run_state = RunState.STAGE_COMPLETE
 		stage_completed.emit()
 
 
-func collect_food(food_type: String) -> void:
+func collect_food(species: String, restorative: bool) -> void:
 	if run_state != RunState.RUNNING:
 		return
 	food_collected += 1
-	if food_type == "restorative":
+	if restorative:
 		restore_last_lost()
-	else:
-		add_growth(FOOD_GROWTH)
+		return
+
+	var values: Dictionary = stage_config.get("food_growth", {})
+	add_growth(float(values.get(species, 4.0)))
 
 
 func sacrifice_next() -> String:
@@ -146,6 +167,10 @@ func restore_checkpoint() -> Vector2:
 		checkpoint_position = START_POSITION
 
 	run_state = RunState.RUNNING
-	growth_changed.emit(growth, GROWTH_MAX)
+	growth_changed.emit(growth, growth_target)
 	parts_changed.emit(lost_parts)
 	return checkpoint_position
+
+
+func notify_predator(kind: String) -> void:
+	predator_alerted.emit(kind)
