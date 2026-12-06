@@ -30,7 +30,7 @@ const CAT_CLEAR_RADIUS := 190.0
 const CAT_CHECKPOINT_CLEAR := 480.0
 const OBSTACLE_FOOD_CLEAR := 150.0
 const OBSTACLE_SAFE_LANE_GAP := 2
-const OBSTACLE_MIN_DISTANCE := 130.0
+const OBSTACLE_MIN_DISTANCE := 150.0
 const FOOD_MIN_DISTANCE := 85.0
 
 @export var rng_seed := 20261205
@@ -165,11 +165,17 @@ func _spawn_obstacles(
 		elif roll < web_chance + bush_chance:
 			kind = "bush"
 
-		var lane := rng.randi_range(0, LANES - 1) if kind == "web" else _random_lane_excluding(safe_lane)
-		if lane < 0:
-			continue
+		var pos := Vector2.ZERO
+		if kind == "bush":
+			var edge_lane := 4 if safe_lane <= 2 else 0
+			pos = Vector2(local_x, PLAY_BOTTOM if edge_lane == 4 else PLAY_TOP)
+		else:
+			var lane := rng.randi_range(0, LANES - 1) if kind == "web" else _random_lane_excluding(safe_lane)
+			if lane < 0:
+				continue
+			pos = Vector2(local_x, lane_y(lane))
 
-		var obstacle := _try_add_obstacle(props, Vector2(local_x, lane_y(lane)), obstacles, kind)
+		var obstacle := _try_add_obstacle(props, pos, obstacles, kind)
 		if obstacle == null:
 			continue
 
@@ -211,8 +217,20 @@ func _try_add_obstacle(
 	var obstacle: Node2D = scene.instantiate()
 	props.add_child(obstacle)
 	obstacle.position = pos
+	var obstacle_scale := _obstacle_scale(kind)
+	obstacle.scale = Vector2(obstacle_scale, obstacle_scale)
 	obstacles.append(pos)
 	return obstacle
+
+
+func _obstacle_scale(kind: String) -> float:
+	match kind:
+		"bush":
+			return rng.randf_range(1.0, 1.5)
+		"web":
+			return rng.randf_range(0.9, 1.3)
+		_:
+			return rng.randf_range(0.9, 1.4)
 
 
 func _spawn_snake(props: Node2D, bush: Node2D) -> void:

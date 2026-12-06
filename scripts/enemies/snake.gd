@@ -6,11 +6,11 @@ const TRIGGER_DISTANCE := 330.0
 const STRIKE_DISTANCE := 300.0
 const STRIKE_SPEED := 900.0
 const RETURN_SPEED := 520.0
-const SWAY_ANGLE := 0.11
-const SWAY_DISTANCE := 5.0
+const SWAY_ANGLE := 0.05
+const SWAY_DISTANCE := 3.0
 
 @onready var body: Node2D = $Body
-@onready var sprite: Sprite2D = $Body/Sprite
+@onready var sprite: CanvasItem = $Body/Sprite
 @onready var catch_area: Area2D = $Body/CatchArea
 
 var state := State.HIDDEN

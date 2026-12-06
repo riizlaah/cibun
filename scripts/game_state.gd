@@ -31,6 +31,7 @@ var run_active := false
 var current_stage := 1
 var growth := 0.0
 var growth_target := 70.0
+var last_rig_scale := 0.5
 var stage_config: Dictionary = {}
 var lost_parts: Array[String] = []
 var food_collected := 0
@@ -44,6 +45,7 @@ var checkpoint_snapshot: Dictionary = {}
 func start_new_run() -> void:
 	lost_parts.clear()
 	food_collected = 0
+	last_rig_scale = 0.5
 	game_over_reason = "Semua kaki Cibun hilang."
 	enter_stage(1)
 

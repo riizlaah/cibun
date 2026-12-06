@@ -16,10 +16,19 @@ const TONGUE_REST_SCALE := 0.06
 const TONGUE_EXTEND_SCALE := 0.2
 const PLAY_TOP := 150.0
 const PLAY_BOTTOM := 570.0
+const RIG_BASE_SCALE := 0.5
+const GROW_TIME := 0.5
+const BODY_RADIUS := 12.0
+const INTERACT_X := 32.0
+const INTERACT_RADIUS := 24.0
+const WEB_RADIUS := 14.0
 
 @onready var rig: Node2D = $Rig
+@onready var body_collision: CollisionShape2D = $CollisionShape2D
 @onready var interact_area: Area2D = $InteractArea
+@onready var interact_collision: CollisionShape2D = $InteractArea/CollisionShape2D
 @onready var web_detector: Area2D = $WebDetector
+@onready var web_collision: CollisionShape2D = $WebDetector/CollisionShape2D
 @onready var tongue: Sprite2D = $Rig/Tongue
 @onready var part_sprites: Dictionary = {
 	"tail": $Rig/Tail,
@@ -39,15 +48,49 @@ var last_prompt := ""
 var bob_time := 0.0
 var tween: Tween
 var tongue_tween: Tween = null
+var grow_tween: Tween = null
 
 
 func _ready() -> void:
 	add_to_group("player")
 	GameState.parts_changed.connect(_on_parts_changed)
+	_prepare_scaling()
+	_apply_rig_scale(GameState.last_rig_scale)
 	tongue.hide()
 	_sync_parts(GameState.lost_parts)
 	_update_speed()
 	_loop_animation()
+	_animate_growth()
+
+
+func _prepare_scaling() -> void:
+	body_collision.shape = body_collision.shape.duplicate()
+	interact_collision.shape = interact_collision.shape.duplicate()
+	web_collision.shape = web_collision.shape.duplicate()
+
+
+func _animate_growth() -> void:
+	var target := float(GameState.stage_config.get("rig_scale", RIG_BASE_SCALE))
+	var start := GameState.last_rig_scale
+	GameState.last_rig_scale = target
+	if is_equal_approx(start, target):
+		_apply_rig_scale(target)
+		return
+
+	if grow_tween != null and grow_tween.is_valid():
+		grow_tween.kill()
+	grow_tween = create_tween()
+	grow_tween.tween_method(_apply_rig_scale, start, target, GROW_TIME) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _apply_rig_scale(scale_value: float) -> void:
+	var factor := scale_value / RIG_BASE_SCALE
+	rig.scale = Vector2(scale_value, scale_value)
+	(body_collision.shape as CircleShape2D).radius = BODY_RADIUS * factor
+	interact_area.position = Vector2(INTERACT_X * factor, 0.0)
+	(interact_collision.shape as CircleShape2D).radius = INTERACT_RADIUS * factor
+	(web_collision.shape as CircleShape2D).radius = WEB_RADIUS * factor
 
 
 func _process(delta: float) -> void:

@@ -5,12 +5,14 @@ const TEXTURES := {
 	"semut": preload("res://assets/images/foods/semut/semut.png"),
 	"ngengat": preload("res://assets/images/foods/ngengat/ngengat.png"),
 	"laba-laba": preload("res://assets/images/foods/laba-laba/laba-laba.png"),
+	"ulat": preload("res://assets/images/foods/ulat/ulat.png"),
 }
 const BASE_SCALES := {
 	"nyamuk": Vector2(0.015, 0.015),
 	"semut": Vector2(0.015, 0.015),
 	"ngengat": Vector2(0.04, 0.04),
 	"laba-laba": Vector2(0.01, 0.01),
+	"ulat": Vector2(0.03, 0.03),
 }
 const PLAY_TOP := 150.0
 const PLAY_BOTTOM := 570.0
@@ -59,6 +61,7 @@ func setup(new_species: String, is_restorative: bool, new_phase: float, new_vari
 
 	sprite.texture = TEXTURES.get(species, TEXTURES["nyamuk"])
 	sprite.scale = BASE_SCALES.get(species, Vector2(0.035, 0.035))
+	sprite.rotation = 0.0
 	sprite.flip_h = rng.randf() < 0.5
 	sprite.modulate = Color(1.0, 0.95, 0.72, 1.0) if restorative else Color.WHITE
 	queue_redraw()
@@ -73,9 +76,12 @@ func _process(delta: float) -> void:
 
 	flip_timer += delta
 	var flip_interval := 0.16 if species == "nyamuk" else 0.28
+	if species == "ulat":
+		flip_interval = 0.55
 	if flip_timer >= flip_interval:
 		flip_timer -= flip_interval
 		sprite.flip_h = not sprite.flip_h
+	sprite.rotation = sin(elapsed * 4.0 + phase) * 0.07 if species == "ulat" else 0.0
 
 	if restorative:
 		queue_redraw()
@@ -109,6 +115,11 @@ func _update_movement(delta: float) -> void:
 			)
 		"laba-laba":
 			_update_spider(delta)
+		"ulat":
+			position = home_position + Vector2(
+				sin(elapsed * 0.9 + phase) * 26.0,
+				sin(elapsed * 2.4 + phase * 1.2) * 8.0
+			)
 
 	position.y = clampf(position.y, PLAY_TOP + 18.0, PLAY_BOTTOM - 18.0)
 
@@ -195,6 +206,7 @@ func reset() -> void:
 	flip_timer = 0.0
 	sprite.position = Vector2.ZERO
 	sprite.scale = BASE_SCALES.get(species, Vector2(0.035, 0.035))
+	sprite.rotation = 0.0
 	sprite.modulate = Color(1.0, 0.95, 0.72, 1.0) if restorative else Color.WHITE
 	queue_redraw()
 
