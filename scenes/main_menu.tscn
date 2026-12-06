@@ -1,10 +1,50 @@
-[gd_scene format=3 uid="uid://uwb21wgxxqq8"]
+[gd_scene load_steps=8 format=3 uid="uid://uwb21wgxxqq8"]
 
 [ext_resource type="Script" uid="uid://bv6yxqic2otv2" path="res://scripts/main_menu.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/images/main_menu_bg.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/images/components/start.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/images/components/start-hover.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/images/components/start-clicked.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://5v2qr3uxuqgb" path="res://assets/images/main_menu_bg.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dy875p6nsswyp" path="res://assets/images/components/start.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://c132xrrdhjmlm" path="res://assets/images/components/start-hover.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://d0ea4axx4wkwi" path="res://assets/images/components/start-clicked.png" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_credits_btn"]
+bg_color = Color(0.06, 0.1, 0.04, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.72, 0.35, 0.95)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_credits_btn_hover"]
+bg_color = Color(0.16, 0.24, 0.1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.92, 0.5, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_credits_panel"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 24.0
+bg_color = Color(0.035, 0.055, 0.025, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0.68, 0.32, 0.95)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [node name="MainMenu" type="Control" unique_id=271128927]
 layout_mode = 3
@@ -41,7 +81,125 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("3")
-texture_hover = ExtResource("4")
 texture_pressed = ExtResource("5")
+texture_hover = ExtResource("4")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="CreditsButton" type="Button" parent="." unique_id=889123441]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -84.0
+offset_top = -84.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.92, 1, 0.82, 1)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBoxFlat_credits_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_credits_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_credits_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_credits_btn_hover")
+text = "i"
+
+[node name="CreditsOverlay" type="Control" parent="." unique_id=1467382902]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="CreditsOverlay" unique_id=335518247]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.01, 0.82)
+
+[node name="Panel" type="PanelContainer" parent="CreditsOverlay" unique_id=1145307110]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -290.0
+offset_right = 360.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_credits_panel")
+
+[node name="VBox" type="VBoxContainer" parent="CreditsOverlay/Panel" unique_id=1958374486]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CreditsOverlay/Panel/VBox" unique_id=1387744651]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 1, 0.52, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.05, 0.01, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 44
+text = "KREDIT"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="CreditsOverlay/Panel/VBox" unique_id=884120693]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CreditsText" type="RichTextLabel" parent="CreditsOverlay/Panel/VBox/Scroll" unique_id=291837044]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.94, 0.97, 0.88, 1)
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+bbcode_enabled = true
+text = "[center][font_size=30]CIBUN[/font_size]
+
+Tim Bubadibako
+Gamitech Gamejam 2026[/center]
+
+[color=#cfe89a][font_size=24]TIM[/font_size][/color]
+Azaria Adila Putri — Game Designer
+Ariq Alfatih — Artist
+Dzaky Jidan Arifudin — Storywriter
+Naf'an Rizkilah — Programmer
+
+[color=#cfe89a][font_size=24]AUDIO[/font_size][/color]
+\"Treehouse Lullaby\" — Nomagician
+Pixabay Content License
+
+\"Forest Hopper\" — Crossedkiller
+CC BY-ND 4.0
+
+\"Whoosh Cinematic\" — DRAGON-STUDIO
+Pixabay Content License
+
+SFX & ambience tambahan — sumber tidak diketahui (internet)
+
+[color=#cfe89a][font_size=24]FONT[/font_size][/color]
+Caveat Brush — SIL Open Font License 1.1
+
+[color=#cfe89a][font_size=24]ENGINE[/font_size][/color]
+Godot Engine 4.7"
+fit_content = true
+scroll_active = false
+
+[node name="CloseButton" type="Button" parent="CreditsOverlay/Panel/VBox" unique_id=1762093852]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Tutup"

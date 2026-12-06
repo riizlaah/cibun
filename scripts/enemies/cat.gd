@@ -11,10 +11,12 @@ const PLAY_TOP := 150.0
 const PLAY_BOTTOM := 570.0
 const FLIP_INTERVAL := 0.22
 const SLEEP_FLIP_INTERVAL := 1.0
-const DISTRACTION_TIME := 6.0
+const TAIL_DISTRACTION_TIME := 6.0
+const LEG_DISTRACTION_TIME := 4.5
 const DISTRACTION_REACH := 45.0
 const DISTRACTION_SEARCH_INTERVAL := 0.1
-const TAIL_ATTRACT_RADIUS := 720.0
+const PART_ATTRACT_RADIUS := 720.0
+const PART_SEARCH_RADIUS := 900.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var alert: Label = $Alert
@@ -32,6 +34,7 @@ var distraction_position := Vector2.INF
 var distraction_search_timer := 0.0
 var flip_timer := 0.0
 var elapsed := 0.0
+var scripted_lock := false
 
 
 func _ready() -> void:
@@ -46,7 +49,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	elapsed += delta
 	_update_animation(delta)
-	queue_redraw()
 
 	if GameState.run_state != GameState.RunState.RUNNING:
 		velocity = Vector2.ZERO
@@ -70,6 +72,7 @@ func _physics_process(delta: float) -> void:
 			if wake_timer <= 0.0:
 				state = State.CHASING
 				alert.hide()
+				AudioManager.play_sfx("cat_chase", -4.0, 0.05)
 		State.CHASING:
 			_update_chase(delta)
 		State.DISTRACTED:
@@ -100,9 +103,9 @@ func _update_distraction(delta: float) -> void:
 
 	if distraction_search_timer <= 0.0:
 		distraction_search_timer = DISTRACTION_SEARCH_INTERVAL
-		var tail := get_tree().get_first_node_in_group("dropped_tail")
-		if tail != null and is_instance_valid(tail):
-			distraction_position = tail.global_position
+		var part := _nearest_dropped_part(PART_SEARCH_RADIUS)
+		if part != null:
+			distraction_position = part.global_position
 
 	if distraction_timer <= 0.0:
 		_fall_asleep()
@@ -120,12 +123,25 @@ func _update_distraction(delta: float) -> void:
 		_face(to_target)
 
 
+func _nearest_dropped_part(max_distance: float) -> Node2D:
+	var nearest: Node2D = null
+	var best := max_distance
+	for node in get_tree().get_nodes_in_group("dropped_part"):
+		if not is_instance_valid(node):
+			continue
+		var distance := global_position.distance_to(node.global_position)
+		if distance < best:
+			best = distance
+			nearest = node
+	return nearest
+
+
 func _wake() -> void:
-	var tail := get_tree().get_first_node_in_group("dropped_tail")
-	if tail != null and is_instance_valid(tail):
-		if global_position.distance_to(tail.global_position) <= TAIL_ATTRACT_RADIUS:
-			_enter_distraction(tail.global_position)
-			return
+	AudioManager.play_sfx("cat_wake", -3.0, 0.05)
+	var part := _nearest_dropped_part(PART_ATTRACT_RADIUS)
+	if part != null:
+		_enter_distraction(part.global_position, String(part.get("part")))
+		return
 
 	state = State.WAKING
 	wake_timer = WAKE_DELAY
@@ -135,9 +151,13 @@ func _wake() -> void:
 	GameState.notify_predator("cat")
 
 
-func _enter_distraction(fallback_position: Vector2) -> void:
+func _distraction_time(part_id: String) -> float:
+	return TAIL_DISTRACTION_TIME if part_id == "tail" else LEG_DISTRACTION_TIME
+
+
+func _enter_distraction(fallback_position: Vector2, part_id := "tail") -> void:
 	state = State.DISTRACTED
-	distraction_timer = DISTRACTION_TIME
+	distraction_timer = _distraction_time(part_id)
 	distraction_search_timer = 0.0
 	distraction_position = fallback_position
 	give_up_timer = 0.0
@@ -158,23 +178,46 @@ func _fall_asleep() -> void:
 
 
 func _on_part_lost(part: String) -> void:
-	if part != "tail":
+	if state == State.SLEEPING:
+		if not is_instance_valid(player):
+			return
+		if global_position.distance_to(player.global_position) > WAKE_RADIUS:
+			return
+		_enter_distraction(player.global_position, part)
 		return
-	if state != State.WAKING and state != State.CHASING:
+
+	if state != State.WAKING and state != State.CHASING and state != State.DISTRACTED:
 		return
 
 	var fallback := global_position
 	if is_instance_valid(player):
 		fallback = player.global_position
-	_enter_distraction(fallback)
+	_enter_distraction(fallback, part)
 
 
 func _on_body_entered(body: Node2D) -> void:
+	if scripted_lock:
+		return
 	if state != State.WAKING and state != State.CHASING:
 		return
-	if body.is_in_group("player"):
-		velocity = Vector2.ZERO
-		GameState.fail_run("Cibun tertangkap kucing!")
+	if not body.is_in_group("player"):
+		return
+
+	velocity = Vector2.ZERO
+	if GameState.current_stage == 1 and not GameState.stage1_cat_event_done:
+		if GameState.trigger_stage1_catch(self):
+			return
+	GameState.fail_run("Cibun tertangkap kucing!")
+
+
+func begin_scripted_catch() -> void:
+	scripted_lock = true
+	velocity = Vector2.ZERO
+	alert.hide()
+
+
+func end_scripted_catch() -> void:
+	scripted_lock = false
 
 
 func configure(speed_mult: float) -> void:
@@ -192,6 +235,7 @@ func reset_cat() -> void:
 	distraction_search_timer = 0.0
 	flip_timer = 0.0
 	alert.hide()
+	scripted_lock = false
 	sprite.flip_v = false
 	sprite.scale = base_scale
 	sprite.position = Vector2.ZERO
@@ -218,19 +262,3 @@ func _update_animation(delta: float) -> void:
 
 	if state == State.SLEEPING:
 		sprite.position.y = 0.0
-
-
-#func _draw() -> void:
-	#if state == State.SLEEPING:
-		#return
-	#var pulse := 0.5 + 0.5 * sin(elapsed * 8.0)
-	#draw_circle(Vector2.ZERO, 48.0, Color(1.0, 0.25, 0.1, 0.05 + 0.04 * pulse))
-	#draw_arc(
-		#Vector2.ZERO,
-		#46.0,
-		#0.0,
-		#TAU,
-		#40,
-		#Color(1.0, 0.35, 0.2, 0.35 + 0.25 * pulse),
-		#2.0
-	#)

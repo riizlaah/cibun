@@ -22,6 +22,7 @@ const BODY_RADIUS := 12.0
 const INTERACT_X := 32.0
 const INTERACT_RADIUS := 24.0
 const WEB_RADIUS := 14.0
+const DROPPED_PART_SCENE := preload("res://scenes/props/dropped_part.tscn")
 
 @onready var rig: Node2D = $Rig
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
@@ -49,6 +50,7 @@ var bob_time := 0.0
 var tween: Tween
 var tongue_tween: Tween = null
 var grow_tween: Tween = null
+var blood_tween: Tween = null
 
 
 func _ready() -> void:
@@ -214,45 +216,51 @@ func _play_tongue(target_global: Vector2) -> void:
 
 
 func _try_sacrifice() -> void:
-	if GameState.current_stage == 1:
+	if not GameState.can_sacrifice():
+		GameState.notify_sacrifice_blocked()
 		return
+	_sacrifice()
+
+
+func force_sacrifice() -> String:
+	return _sacrifice()
+
+
+func _sacrifice() -> String:
 	var part: String = GameState.sacrifice_next()
 	if part.is_empty():
-		return
+		return ""
 
 	sacrifice_cooldown_left = SACRIFICE_COOLDOWN
 	var sprite: Sprite2D = part_sprites[part]
 	_spawn_dropped_part(sprite, part)
 	_sync_parts(GameState.lost_parts)
 	_update_speed()
+	return part
 
 
 func _spawn_dropped_part(sprite: Sprite2D, part: String) -> void:
-	var drop := Sprite2D.new()
-	drop.texture = sprite.texture
-	drop.flip_h = sprite.flip_h
-	drop.flip_v = sprite.flip_v
-	drop.offset = sprite.offset
-	drop.z_index = 5
-	drop.set_meta("part", part)
-	drop.add_to_group("dropped_part")
-	if part == "tail":
-		drop.add_to_group("dropped_tail")
+	var drop: Sprite2D = DROPPED_PART_SCENE.instantiate()
+	drop.setup(part, sprite.texture, sprite.flip_h, sprite.flip_v, sprite.offset)
 	get_parent().add_child(drop)
 	drop.global_transform = sprite.global_transform
-	blood_particle.global_position = sprite.global_position
-	blood_particle.show()
-	blood_particle.emitting = true
-	#print(blood_particle.visible, blood_particle.emitting)
+	drop.begin()
 
-	var tween1 := drop.create_tween()
-	tween1.tween_interval(4.0)
-	tween1.tween_property(drop, "modulate:a", 0.0, 1.5)
-	tween1.tween_callback(drop.queue_free)
-	tween1.tween_callback(func(): 
-		blood_particle.hide()
-		blood_particle.emitting = false
-		)
+	blood_particle.global_position = sprite.global_position
+	blood_particle.restart()
+	blood_particle.emitting = true
+	blood_particle.show()
+
+	if blood_tween != null and blood_tween.is_valid():
+		blood_tween.kill()
+	blood_tween = create_tween()
+	blood_tween.tween_interval(1.0)
+	blood_tween.tween_callback(_stop_blood)
+
+
+func _stop_blood() -> void:
+	blood_particle.emitting = false
+	blood_particle.hide()
 
 
 func _on_parts_changed(lost: Array) -> void:
@@ -280,6 +288,8 @@ func respawn(pos: Vector2) -> void:
 	dash_cooldown_left = 0.0
 	sacrifice_cooldown_left = 0.0
 	current_interaction = null
+	if blood_tween != null and blood_tween.is_valid():
+		blood_tween.kill()
 	blood_particle.emitting = false
 	blood_particle.hide()
 	if tongue_tween != null and tongue_tween.is_valid():

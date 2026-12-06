@@ -77,7 +77,7 @@ layout_mode = 1
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 312.0
-offset_bottom = 116.0
+offset_bottom = 124.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_jd4ya")
 
 [node name="VBox" type="VBoxContainer" parent="HUD/GrowthPanel" unique_id=632424309]
@@ -87,7 +87,7 @@ theme_override_constants/separation = 5
 [node name="Title" type="Label" parent="HUD/GrowthPanel/VBox" unique_id=2126874898]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.96, 0.8, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 text = "PERTUMBUHAN"
 
 [node name="GrowthBar" type="ProgressBar" parent="HUD/GrowthPanel/VBox" unique_id=463995946]
@@ -99,7 +99,7 @@ show_percentage = false
 
 [node name="GrowthValue" type="Label" parent="HUD/GrowthPanel/VBox" unique_id=1013594902]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "0 / 100"
 
 [node name="StatusPanel" type="PanelContainer" parent="HUD" unique_id=796164724]
@@ -107,10 +107,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -252.0
+offset_left = -320.0
 offset_top = 16.0
 offset_right = -16.0
-offset_bottom = 90.0
+offset_bottom = 140.0
 grow_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_u7n8c")
 
@@ -121,14 +121,20 @@ theme_override_constants/separation = 4
 [node name="DashLabel" type="Label" parent="HUD/StatusPanel/VBox" unique_id=1078832412]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 1, 0.6, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 21
 text = "Dash: Siap  [Shift]"
 
 [node name="DistanceLabel" type="Label" parent="HUD/StatusPanel/VBox" unique_id=1759473689]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.93, 0.8, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 21
 text = "0 m"
+
+[node name="SacrificeLabel" type="Label" parent="HUD/StatusPanel/VBox" unique_id=2081457731]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.62, 0.55, 1)
+theme_override_font_sizes/font_size = 21
+text = "Q: Terkunci"
 
 [node name="PartsPanel" type="PanelContainer" parent="HUD" unique_id=750374260]
 layout_mode = 1
@@ -136,7 +142,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = -58.0
+offset_top = -64.0
 offset_right = 660.0
 offset_bottom = -16.0
 grow_vertical = 0
@@ -149,31 +155,31 @@ theme_override_constants/separation = 18
 [node name="TailLabel" type="Label" parent="HUD/PartsPanel/HBox" unique_id=1123225057]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.95, 0.55, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 21
 text = "Ekor"
 
 [node name="BackLeftLabel" type="Label" parent="HUD/PartsPanel/HBox" unique_id=301272517]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.95, 0.55, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 21
 text = "Kaki 1"
 
 [node name="BackRightLabel" type="Label" parent="HUD/PartsPanel/HBox" unique_id=1513669998]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.95, 0.55, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 21
 text = "Kaki 2"
 
 [node name="FrontLeftLabel" type="Label" parent="HUD/PartsPanel/HBox" unique_id=376970072]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.95, 0.55, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 21
 text = "Kaki 3"
 
 [node name="FrontRightLabel" type="Label" parent="HUD/PartsPanel/HBox" unique_id=1357751979]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.95, 0.55, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 21
 text = "Kaki 4"
 vertical_alignment = 1
 
@@ -186,15 +192,15 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -200.0
-offset_top = -102.0
+offset_top = -110.0
 offset_right = 200.0
-offset_bottom = -68.0
+offset_bottom = -72.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 0.88, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.02, 1)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 23
 text = "[E]  Ambil makanan"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -207,7 +213,7 @@ anchor_right = 0.5
 offset_left = -320.0
 offset_top = 16.0
 offset_right = 320.0
-offset_bottom = 82.0
+offset_bottom = 96.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_tutorial")
 
@@ -219,7 +225,7 @@ alignment = 1
 [node name="StepLabel" type="Label" parent="HUD/TutorialPanel/VBox" unique_id=1866124771]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.85, 0.45, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 15
 text = "TUTORIAL 1 / 6"
 horizontal_alignment = 1
 
@@ -228,7 +234,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 1, 0.86, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.02, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 21
 text = "Cibun bergerak maju otomatis"
 horizontal_alignment = 1
 
@@ -239,14 +245,14 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220.0
-offset_top = 92.0
+offset_top = 108.0
 offset_right = 220.0
-offset_bottom = 126.0
+offset_bottom = 142.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.8, 1, 0.65, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.02, 1)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 24
 text = "Checkpoint tersimpan"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -290,22 +296,22 @@ alignment = 1
 
 [node name="Title" type="Label" parent="PauseOverlay/Panel/VBox" unique_id=1009965788]
 layout_mode = 2
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 46
 text = "PAUSE"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="PauseOverlay/Panel/VBox" unique_id=1888325122]
-custom_minimum_size = Vector2(280, 44)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "Lanjutkan"
 
 [node name="RestartButton" type="Button" parent="PauseOverlay/Panel/VBox" unique_id=436380254]
-custom_minimum_size = Vector2(280, 44)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "Ulangi Stage"
 
 [node name="MainMenuButton" type="Button" parent="PauseOverlay/Panel/VBox" unique_id=1741204326]
-custom_minimum_size = Vector2(280, 44)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "Main Menu"
 
@@ -349,23 +355,23 @@ alignment = 1
 [node name="Title" type="Label" parent="GameOverOverlay/Panel/VBox" unique_id=295539960]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.45, 0.35, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 52
 text = "GAME OVER"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="GameOverOverlay/Panel/VBox" unique_id=819041774]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 21
 text = "Semua kaki Cibun hilang."
 horizontal_alignment = 1
 
 [node name="RetryButton" type="Button" parent="GameOverOverlay/Panel/VBox" unique_id=1770887080]
-custom_minimum_size = Vector2(300, 46)
+custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 text = "Retry from Checkpoint"
 
 [node name="MainMenuButton" type="Button" parent="GameOverOverlay/Panel/VBox" unique_id=986051154]
-custom_minimum_size = Vector2(300, 46)
+custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 text = "Main Menu"
 
@@ -409,22 +415,22 @@ alignment = 1
 [node name="Title" type="Label" parent="StageCompleteOverlay/Panel/VBox" unique_id=1252512379]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 1, 0.5, 1)
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 46
 text = "Stage 1 selesai"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="StageCompleteOverlay/Panel/VBox" unique_id=707832354]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 21
 text = "Cibun berhasil tumbuh besar."
 horizontal_alignment = 1
 
 [node name="RestartButton" type="Button" parent="StageCompleteOverlay/Panel/VBox" unique_id=1628925903]
-custom_minimum_size = Vector2(300, 46)
+custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 text = "Ulangi Stage"
 
 [node name="MainMenuButton" type="Button" parent="StageCompleteOverlay/Panel/VBox" unique_id=561129796]
-custom_minimum_size = Vector2(300, 46)
+custom_minimum_size = Vector2(300, 50)
 layout_mode = 2
 text = "Main Menu"

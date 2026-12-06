@@ -67,8 +67,6 @@ texture = ExtResource("7")
 offset = Vector2(300, 200)
 
 [node name="Tongue" type="Sprite2D" parent="Rig" unique_id=852064818]
-visible = false
-z_index = 1
 position = Vector2(0, -60.51715)
 scale = Vector2(0.1, 0.1)
 texture = ExtResource("7_1gq42")

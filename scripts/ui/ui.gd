@@ -11,6 +11,7 @@ const DEFAULT_TUTORIAL_STEP_TIME := 3.0
 @onready var growth_value: Label = $HUD/GrowthPanel/VBox/GrowthValue
 @onready var dash_label: Label = $HUD/StatusPanel/VBox/DashLabel
 @onready var distance_label: Label = $HUD/StatusPanel/VBox/DistanceLabel
+@onready var sacrifice_label: Label = $HUD/StatusPanel/VBox/SacrificeLabel
 @onready var interact_prompt: Label = $HUD/InteractPrompt
 @onready var toast: Label = $HUD/Toast
 @onready var tail_label: Label = $HUD/PartsPanel/HBox/TailLabel
@@ -39,6 +40,8 @@ var tutorial_active := false
 var tutorial_index := 0
 var tutorial_time_left := 0.0
 var seen_hints: Dictionary = {}
+var hud_timer := 0.0
+var last_sacrifice_state := false
 
 
 func _ready() -> void:
@@ -58,6 +61,7 @@ func _ready() -> void:
 	GameState.checkpoint_activated.connect(_on_checkpoint_activated)
 	GameState.all_legs_lost.connect(_on_all_legs_lost)
 	GameState.predator_alerted.connect(_on_predator_alerted)
+	GameState.sacrifice_blocked.connect(_on_sacrifice_blocked)
 
 	$PauseOverlay/Panel/VBox/ResumeButton.pressed.connect(_on_resume_pressed)
 	$PauseOverlay/Panel/VBox/RestartButton.pressed.connect(_on_restart_pressed)
@@ -73,6 +77,8 @@ func _ready() -> void:
 	interact_prompt.hide()
 	toast.hide()
 	tutorial_panel.hide()
+	last_sacrifice_state = GameState.sacrifice_unlocked
+	_refresh_sacrifice_hint()
 	refresh()
 
 
@@ -89,15 +95,37 @@ func initialize(new_player: Node, new_config: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(player):
-		var distance := int(maxf(0.0, player.global_position.x) / 100.0)
-		distance_label.text = "%d m" % distance
-		if player.dash_ready():
-			dash_label.text = "Dash: Siap  [Shift]"
-			dash_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6, 1.0))
-		else:
-			dash_label.text = "Dash: %.1f s" % player.dash_cooldown_remaining()
-			dash_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.35, 1.0))
+		_update_hud(delta)
 	_update_tutorial(delta)
+
+
+func _update_hud(delta: float) -> void:
+	hud_timer -= delta
+	if hud_timer > 0.0:
+		return
+	hud_timer = 0.1
+
+	var distance := int(maxf(0.0, player.global_position.x) / 100.0)
+	distance_label.text = "%d m" % distance
+	if player.dash_ready():
+		dash_label.text = "Dash: Siap  [Shift]"
+		dash_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6, 1.0))
+	else:
+		dash_label.text = "Dash: %.1f s" % player.dash_cooldown_remaining()
+		dash_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.35, 1.0))
+
+	if GameState.sacrifice_unlocked != last_sacrifice_state:
+		last_sacrifice_state = GameState.sacrifice_unlocked
+		_refresh_sacrifice_hint()
+
+
+func _refresh_sacrifice_hint() -> void:
+	if GameState.sacrifice_unlocked:
+		sacrifice_label.text = "Q: Lepaskan bagian tubuh"
+		sacrifice_label.add_theme_color_override("font_color", Color(0.95, 0.85, 0.5, 1.0))
+	else:
+		sacrifice_label.text = "Q: Terkunci"
+		sacrifice_label.add_theme_color_override("font_color", Color(0.6, 0.62, 0.55, 1.0))
 
 
 func start_tutorial() -> void:
@@ -178,12 +206,12 @@ func _on_checkpoint_activated(_position: Vector2) -> void:
 
 
 func _on_part_lost(part: String) -> void:
-	if GameState.current_stage != 2:
+	if Dialog.is_active():
 		return
 	if part == "tail":
-		_hint("tail_lost", "Ekor hilang. Kucing tidak bisa dialihkan lagi.")
+		show_toast("Ekor mengalihkan kucing!", 2.2)
 	elif part in GameState.LEG_PARTS:
-		_hint("leg_lost", "Kaki hilang: kecepatan turun 25%.")
+		show_toast("Kaki hilang: kecepatan turun 25%. Kucing teralihkan.", 2.6)
 
 
 func _on_part_restored(part: String) -> void:
@@ -191,13 +219,23 @@ func _on_part_restored(part: String) -> void:
 
 
 func _on_predator_alerted(kind: String) -> void:
-	if GameState.current_stage == 2:
+	if GameState.current_stage == 1:
 		if kind == "cat":
-			_hint("cat_alert", "Kucing mengejar! Tekan Q untuk mengorbankan ekor.", 3.5)
+			_hint("stage1_cat", "Aku coba cari ke sana deh.", 2.4)
+	elif GameState.current_stage == 2:
+		if kind == "cat":
+			_hint("cat_alert", "Kucing mengejar! Tekan Q untuk mengalihkannya.", 3.5)
 		elif kind == "bird":
 			_hint("bird_alert", "Bayangan burung! Berpindah lane untuk menghindar.", 3.0)
-	elif GameState.current_stage == 3 and kind == "snake":
-		_hint("snake_alert", "Semak bergetar! Ular akan menyerang.", 3.0)
+	elif GameState.current_stage == 3:
+		if kind == "cat":
+			_hint("cat_alert", "Kucing mengejar! Tekan Q untuk mengalihkannya.", 3.5)
+		elif kind == "snake":
+			_hint("snake_alert", "Semak bergetar! Ular akan menyerang.", 3.0)
+
+
+func _on_sacrifice_blocked() -> void:
+	show_toast("Belum bisa melepaskan bagian tubuh.", 1.8)
 
 
 func _hint(key: String, text: String, duration: float = 3.0) -> void:
@@ -241,6 +279,8 @@ func _on_all_legs_lost() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Dialog.is_active():
+		return
 	if not event.is_action_pressed("pause_game"):
 		return
 	if GameState.run_state != GameState.RunState.RUNNING:

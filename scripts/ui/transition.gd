@@ -60,6 +60,34 @@ func play_stage_intro() -> void:
 	intro_finished.emit()
 
 
+func fade_to_scene(path: String, fade_out := 0.45, fade_in := 0.5) -> void:
+	if busy:
+		return
+	busy = true
+	$Overlay/Center.hide()
+	overlay.visible = true
+	overlay.modulate.a = 0.0
+
+	var out_tween := create_tween()
+	out_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	out_tween.tween_property(overlay, "modulate:a", 1.0, fade_out)
+	await out_tween.finished
+
+	get_tree().paused = false
+	get_tree().change_scene_to_file(path)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var in_tween := create_tween()
+	in_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	in_tween.tween_property(overlay, "modulate:a", 0.0, fade_in)
+	await in_tween.finished
+
+	overlay.visible = false
+	$Overlay/Center.show()
+	busy = false
+
+
 func fade_to_black() -> void:
 	overlay.visible = true
 	overlay.modulate.a = 0.0

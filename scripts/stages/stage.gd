@@ -12,6 +12,7 @@ const STAGE_COUNT := 3
 @onready var background: Sprite2D = $Background/Leaves
 
 var config: Dictionary = {}
+var stage1_sequence := false
 
 
 func _ready() -> void:
@@ -29,6 +30,8 @@ func _ready() -> void:
 	ui.run_restart_requested.connect(_on_run_restart_requested)
 	ui.main_menu_requested.connect(_on_main_menu_requested)
 	GameState.stage_completed.connect(_on_stage_completed)
+	GameState.stage1_cat_caught.connect(_on_stage1_cat_caught)
+	AudioManager.play_music("game")
 
 	camera.global_position = Vector2(player.global_position.x + CAMERA_LEAD, CAMERA_Y)
 	camera.reset_smoothing()
@@ -76,6 +79,34 @@ func _on_main_menu_requested() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_PATH)
 
 
+func _on_stage1_cat_caught(cat: Node) -> void:
+	if stage1_sequence:
+		return
+	stage1_sequence = true
+
+	if is_instance_valid(cat) and cat.has_method("begin_scripted_catch"):
+		cat.begin_scripted_catch()
+
+	await Dialog.play(Dialogs.STAGE1_CATCH_PRE)
+
+	if is_instance_valid(player):
+		player.force_sacrifice()
+
+	await Dialog.play(Dialogs.STAGE1_CATCH_POST)
+
+	GameState.sacrifice_unlocked = true
+	if is_instance_valid(cat):
+		if cat.has_method("end_scripted_catch"):
+			cat.end_scripted_catch()
+		if is_instance_valid(player):
+			player.global_position.x = maxf(
+				player.global_position.x, cat.global_position.x + 170.0
+			)
+
+	ui.show_toast("Sekarang tekan Q untuk melepaskan bagian tubuh.", 3.5)
+	stage1_sequence = false
+
+
 func _on_stage_completed() -> void:
 	get_tree().paused = true
 	ui.on_stage_completed()
@@ -88,5 +119,7 @@ func _on_stage_completed() -> void:
 		return
 
 	await Transition.fade_to_black()
+	AudioManager.play_music("cutscene", 1.2)
+	await Dialog.play(Dialogs.ENDING)
 	ui.show_ending()
 	Transition.hide_overlay()

@@ -8,6 +8,8 @@ signal checkpoint_activated(position: Vector2)
 signal all_legs_lost
 signal stage_completed
 signal predator_alerted(kind: String)
+signal stage1_cat_caught(cat: Node)
+signal sacrifice_blocked
 
 #const StageConfig = preload("res://scripts/stages/stage_config.gd")
 
@@ -41,12 +43,19 @@ var has_checkpoint := false
 var checkpoint_position := START_POSITION
 var checkpoint_snapshot: Dictionary = {}
 
+var sacrifice_unlocked := false
+var stage1_cat_event_done := false
+var stage1_cat: Node = null
+
 
 func start_new_run() -> void:
 	lost_parts.clear()
 	food_collected = 0
 	last_rig_scale = 0.5
 	game_over_reason = "Semua kaki Cibun hilang."
+	sacrifice_unlocked = false
+	stage1_cat_event_done = false
+	stage1_cat = null
 	enter_stage(1)
 
 
@@ -60,8 +69,26 @@ func enter_stage(index: int) -> void:
 	has_checkpoint = false
 	checkpoint_position = START_POSITION
 	checkpoint_snapshot.clear()
+	sacrifice_unlocked = current_stage >= 2 or stage1_cat_event_done
 	growth_changed.emit(growth, growth_target)
 	parts_changed.emit(lost_parts)
+
+
+func can_sacrifice() -> bool:
+	return sacrifice_unlocked and run_state == RunState.RUNNING
+
+
+func trigger_stage1_catch(cat: Node) -> bool:
+	if stage1_cat_event_done:
+		return false
+	stage1_cat_event_done = true
+	stage1_cat = cat
+	stage1_cat_caught.emit(cat)
+	return true
+
+
+func notify_sacrifice_blocked() -> void:
+	sacrifice_blocked.emit()
 
 
 func advance_stage() -> bool:

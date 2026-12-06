@@ -6,8 +6,8 @@ const DIVE_TIME := 0.13
 const RETREAT_TIME := 0.7
 const RETREAT_SPEED := 1300.0
 const HEAD_OFFSET := 134.0
-const DIVE_START_HIGH := Vector2(560.0, -560.0)
-const DIVE_START_LOW := Vector2(560.0, 560.0)
+const DIVE_START_HIGH := Vector2(-560.0, -560.0)
+const DIVE_START_LOW := Vector2(-560.0, 560.0)
 const SHADOW_START_SCALE := Vector2(0.025, 0.025)
 const SHADOW_END_SCALE := Vector2(0.1, 0.1)
 const SHADOW_START_ALPHA := 0.12
@@ -77,6 +77,7 @@ func _physics_process(delta: float) -> void:
 func _start_dive() -> void:
 	state = State.DIVE
 	dive_elapsed = 0.0
+	AudioManager.play_sfx("bird_dive", -2.0, 0.05)
 	dive_start = DIVE_START_LOW if global_position.y > 360.0 else DIVE_START_HIGH
 	dive_direction = (Vector2.ZERO - dive_start).normalized()
 	dive_end = -dive_direction * HEAD_OFFSET

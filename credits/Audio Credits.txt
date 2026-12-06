@@ -1,0 +1,27 @@
+AUDIO CREDITS
+
+"Treehouse Lullaby" — Nomagician
+Source: Pixabay
+License: Pixabay Content License
+https://pixabay.com/
+
+Forest Hopper
+Composed by Crossedkiller
+Licensed under CC BY-ND 4.0
+https://creativecommons.org/licenses/by-nd/4.0/
+
+"Whoosh Cinematic" — DRAGON-STUDIO
+Source: Pixabay
+License: Pixabay Content License
+https://pixabay.com/
+
+SFX & ambience tambahan
+File: bird-dash.ogg, cicak.ogg, checkpoint.ogg, kucing-marah.ogg,
+      kucing-ngeong.ogg, ular-berderit.ogg
+Sumber: tidak diketahui (kemungkinan besar dari internet, bukan original)
+License: tidak diketahui
+
+BGM tambahan
+File: main-menu-ambient.ogg, cutscene-bgm.ogg, ingame-bgm.ogg
+Sumber: tidak diketahui (kemungkinan besar dari internet, bukan original)
+License: tidak diketahui

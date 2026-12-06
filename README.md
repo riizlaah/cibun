@@ -45,8 +45,3 @@ Cibun terus bergerak maju tanpa perlu kontrol tambahan, jadi pemain hanya bisa m
 3. Ular; Melakukan serangan mendadak dari samping
 Fairness: Setiap predator harus memiliki aksi persiapan/pre-attack seperti indikator bahaya. Misalnya, kucing akan bangun dan berjalan mendekat; Burung akan menampilkan bayangan serangan yang semakin lama semakin gelap; Ular akan membuat daun/ranting/area di sekitarnya bergetar sampai akan menyerang.
 
-## Reports
-- attack burung kurang terasa
-- size obstacle kurang bervariasi
-- ukuran cibun per stage tidak berubah, seharusnya semakin besar (scale node rig maks = 1)
-- tubuh ular tidak meliuk-liuk (kaku), seharusnya meliuk-liuk

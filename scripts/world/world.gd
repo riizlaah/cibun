@@ -10,8 +10,10 @@ const CAT_SCENE := preload("res://scenes/enemies/cat.tscn")
 const BIRD_SCENE := preload("res://scenes/enemies/bird.tscn")
 const SNAKE_SCENE := preload("res://scenes/enemies/snake.tscn")
 
-const LOG_SCALE := 0.32
-const LOG_WIDTH := 3840.0 * LOG_SCALE
+# tree1.png diimpor pada maksimal 1920 px, jadi skala digandakan agar
+# lebar log di dunia tetap sama (1920 * 0.64 = 3840 * 0.32).
+const LOG_SCALE := 0.64
+const LOG_WIDTH := 1920.0 * LOG_SCALE
 const LOG_STEP := LOG_WIDTH - 10.0
 const LOG_Y := 14.0
 

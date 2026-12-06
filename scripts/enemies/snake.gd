@@ -77,6 +77,7 @@ func _physics_process(delta: float) -> void:
 func _start_shaking() -> void:
 	state = State.SHAKING
 	timer = telegraph_time
+	AudioManager.play_sfx("snake", -3.0, 0.06)
 	if is_instance_valid(bush):
 		bush.shake(telegraph_time)
 	GameState.notify_predator("snake")

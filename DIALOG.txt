@@ -1,0 +1,39 @@
+# PROLOG (setelah mulai)
+"Ibu ke mana? Kok gak ada siapa-siapa?"
+
+"Mungkin lagi keluar? Aku tunggu aja aja deh."
+
+--- beberapa saat kemudian ---
+
+"Kok Ibu belum pulang, sih?"
+
+"Ibu udah kelamaan diluar, apa jangan-jangan..."
+
+"Ah! Aku cari keluar aja."
+
+
+# STAGE 1 (setelah prolog, saat tertangkap kucing, cibun belum bisa melepaskan bagian tubuhnya)
+"Aku coba cari ke sana deh."
+
+"Akhh!!" (ketangkep kucing)
+
+(ekor lepas lalu lari) "Huft~ Hampir saja."
+
+"Ternyata ekorku bisa lepas begitu ya."
+
+"Oke! Aku harus lebih hati-hati, ayo lanjut!"
+*setelah selesai dialog, player bisa menggunakan Q untuk melepaskan bagian tubuh cibun
+
+
+# ENDING (setelah stage 3)
+"Petualanganku masih panjang."
+
+"Aku pasti bakal menghadapi banyak kesulitan."
+
+"Tapi, aku harus tetap bertahan."
+
+"Aku harus menemukan Ibu!"
+
+"Temani perjalananku terus, ya?"
+
+"Sampai jumpa di chapter selanjutnya..."
