@@ -1,13 +1,8 @@
-[gd_scene load_steps=7 format=3 uid="uid://c4u2x744i03gd"]
+[gd_scene format=3 uid="uid://c4u2x744i03gd"]
 
 [ext_resource type="Script" uid="uid://b30kpkirhcn4e" path="res://scripts/enemies/snake.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://b1nknb2isnhgt" path="res://assets/images/chars/ular/ular.png" id="2"]
-[ext_resource type="Shader" path="res://shaders/snake_undulate.gdshader" id="3"]
-
-[sub_resource type="QuadMesh" id="QuadMesh_snake"]
-size = Vector2(516, 3463)
-subdivide_width = 0
-subdivide_depth = 64
+[ext_resource type="Shader" uid="uid://clyffhmln0awt" path="res://shaders/snake_undulate.gdshader" id="3"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_snake"]
 shader = ExtResource("3")
@@ -15,6 +10,11 @@ shader_parameter/snake_texture = ExtResource("2")
 shader_parameter/amplitude = 180.0
 shader_parameter/wave_count = 1.8
 shader_parameter/wave_speed = 6.5
+shader_parameter/phase_offset = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_snake"]
+size = Vector2(516, 3463)
+subdivide_depth = 64
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_snake"]
 radius = 15.0
@@ -27,9 +27,10 @@ script = ExtResource("1")
 [node name="Body" type="Node2D" parent="." unique_id=803270860]
 
 [node name="Sprite" type="MeshInstance2D" parent="Body" unique_id=1375470202]
+z_index = 99
+material = SubResource("ShaderMaterial_snake")
 scale = Vector2(0.1, 0.1)
 mesh = SubResource("QuadMesh_snake")
-material = SubResource("ShaderMaterial_snake")
 
 [node name="CatchArea" type="Area2D" parent="Body" unique_id=1560369830]
 collision_layer = 0

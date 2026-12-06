@@ -5,7 +5,7 @@
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5c477"]
 radius = 27.0
-height = 142.0
+height = 196.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_iotji"]
 radius = 18.0
@@ -19,6 +19,7 @@ motion_mode = 1
 script = ExtResource("1")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1487893038]
+z_index = 99
 scale = Vector2(0.1, 0.1)
 texture = ExtResource("2")
 

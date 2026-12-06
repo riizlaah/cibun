@@ -228,11 +228,11 @@ func _try_add_obstacle(
 func _obstacle_scale(kind: String) -> float:
 	match kind:
 		"bush":
-			return rng.randf_range(1.0, 1.5)
+			return rng.randf_range(2, 3)
 		"web":
-			return rng.randf_range(0.9, 1.3)
+			return rng.randf_range(2, 3)
 		_:
-			return rng.randf_range(0.9, 1.4)
+			return rng.randf_range(2, 3)
 
 
 func _spawn_snake(props: Node2D, bush: Node2D) -> void:

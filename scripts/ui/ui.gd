@@ -264,7 +264,7 @@ func on_stage_completed() -> void:
 
 func show_ending() -> void:
 	complete_title.text = "Cibun Dewasa"
-	complete_subtitle.text = "Cibun tumbuh dewasa dan menemukan pasangannya."
+	complete_subtitle.text = "Namun Cibun tetap meneruskan perjalanannya."
 	complete_restart.text = "Main Lagi"
 	get_tree().paused = true
 	complete_overlay.show()

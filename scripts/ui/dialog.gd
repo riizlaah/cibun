@@ -84,6 +84,8 @@ func _next_line() -> void:
 
 	text_label.visible_characters = 0
 	hint_label.text = ""
+	if entry.has("vo"):
+		AudioManager.play_voice(String(entry["vo"]))
 	_chars = 0.0
 	_typing = true
 
@@ -105,6 +107,7 @@ func _advance() -> void:
 
 func _close() -> void:
 	_active = false
+	AudioManager.stop_voice()
 	root.hide()
 	get_tree().paused = false
 	AudioManager.duck_music(false)

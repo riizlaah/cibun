@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 		sacrifice_cooldown_left = maxf(0.0, sacrifice_cooldown_left - delta)
 
 	var reversing := Input.is_action_pressed("move_back")
-	if Input.is_action_just_pressed("dash") and dash_cooldown_left <= 0.0 and not reversing:
+	if Input.is_action_just_pressed("dash") and dash_cooldown_left <= 0.0 and not reversing and GameState.can_sacrifice():
 		dash_timer = DASH_DURATION
 		dash_cooldown_left = DASH_COOLDOWN
 

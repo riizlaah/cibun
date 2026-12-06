@@ -2,4 +2,4 @@
 .godot/
 /android/
 movie/
-build/
+.build/

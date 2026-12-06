@@ -22,6 +22,7 @@ const MUSIC_DB := -9.0
 const DUCK_DB := -16.0
 const SILENT_DB := -60.0
 const SFX_DB := -3.0
+const VOICE_DB := -2.0
 const SFX_POOL_SIZE := 8
 const AMBIENCE_MIN := 22.0
 const AMBIENCE_MAX := 46.0
@@ -34,6 +35,7 @@ var _pending_key := ""
 var _music_tween: Tween
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_index := 0
+var _voice_player: AudioStreamPlayer
 var _ducked := false
 var _web_locked := false
 var _unlocked := false
@@ -48,6 +50,11 @@ func _ready() -> void:
 	_music_a = _make_music_player("MusicA")
 	_music_b = _make_music_player("MusicB")
 	_active_music = _music_a
+
+	_voice_player = AudioStreamPlayer.new()
+	_voice_player.name = "Voice"
+	_voice_player.bus = "SFX"
+	add_child(_voice_player)
 
 	for i in SFX_POOL_SIZE:
 		var player := AudioStreamPlayer.new()
@@ -149,6 +156,28 @@ func duck_music(on: bool) -> void:
 	_music_tween.tween_property(
 		_active_music, "volume_db", DUCK_DB if on else MUSIC_DB, 0.3
 	)
+
+
+func play_voice(path: String, volume_offset := 0.0) -> void:
+	if path.is_empty():
+		stop_voice()
+		return
+	var stream: AudioStream = load(path)
+	if stream == null:
+		push_warning("AudioManager: cannot load voice %s" % path)
+		return
+	_voice_player.stream = stream
+	_voice_player.volume_db = VOICE_DB + volume_offset
+	_voice_player.play()
+
+
+func stop_voice() -> void:
+	if is_instance_valid(_voice_player) and _voice_player.playing:
+		_voice_player.stop()
+
+
+func is_voice_playing() -> bool:
+	return is_instance_valid(_voice_player) and _voice_player.playing
 
 
 func play_sfx(key: String, volume_offset := 0.0, pitch_jitter := 0.0) -> void:
