@@ -6,10 +6,12 @@ signal run_restart_requested
 signal main_menu_requested
 
 const DEFAULT_TUTORIAL_STEP_TIME := 3.0
+const DASH_READY_TEXTURE := preload("res://assets/images/components/dash-active.png")
+const DASH_COOLDOWN_TEXTURE := preload("res://assets/images/components/dash-default.png")
 
 @onready var growth_bar: ProgressBar = $HUD/GrowthPanel/VBox/GrowthBar
 @onready var growth_value: Label = $HUD/GrowthPanel/VBox/GrowthValue
-@onready var dash_label: Label = $HUD/StatusPanel/VBox/DashLabel
+@onready var dash_icon: TextureRect = $HUD/StatusPanel/VBox/DashIcon
 @onready var distance_label: Label = $HUD/StatusPanel/VBox/DistanceLabel
 @onready var sacrifice_label: Label = $HUD/StatusPanel/VBox/SacrificeLabel
 @onready var interact_prompt: Label = $HUD/InteractPrompt
@@ -26,9 +28,8 @@ const DEFAULT_TUTORIAL_STEP_TIME := 3.0
 @onready var tutorial_panel: PanelContainer = $HUD/TutorialPanel
 @onready var tutorial_step: Label = $HUD/TutorialPanel/VBox/StepLabel
 @onready var tutorial_text: Label = $HUD/TutorialPanel/VBox/Text
-@onready var complete_title: Label = $StageCompleteOverlay/Panel/VBox/Title
-@onready var complete_subtitle: Label = $StageCompleteOverlay/Panel/VBox/Subtitle
-@onready var complete_restart: Button = $StageCompleteOverlay/Panel/VBox/RestartButton
+@onready var complete_title: Label = $StageCompleteOverlay/Title
+@onready var complete_subtitle: Label = $StageCompleteOverlay/Subtitle
 
 var player: Node = null
 var config: Dictionary = {}
@@ -63,13 +64,13 @@ func _ready() -> void:
 	GameState.predator_alerted.connect(_on_predator_alerted)
 	GameState.sacrifice_blocked.connect(_on_sacrifice_blocked)
 
-	$PauseOverlay/Panel/VBox/ResumeButton.pressed.connect(_on_resume_pressed)
-	$PauseOverlay/Panel/VBox/RestartButton.pressed.connect(_on_restart_pressed)
-	$PauseOverlay/Panel/VBox/MainMenuButton.pressed.connect(_on_main_menu_pressed)
+	$PauseOverlay/Panel/Buttons/ContinueButton.pressed.connect(_on_resume_pressed)
+	$PauseOverlay/Panel/Buttons/RestartButton.pressed.connect(_on_restart_pressed)
+	$PauseOverlay/Panel/Buttons/MainMenuButton.pressed.connect(_on_main_menu_pressed)
 	$GameOverOverlay/Panel/VBox/RetryButton.pressed.connect(_on_retry_pressed)
 	$GameOverOverlay/Panel/VBox/MainMenuButton.pressed.connect(_on_main_menu_pressed)
-	$StageCompleteOverlay/Panel/VBox/RestartButton.pressed.connect(_on_run_restart_pressed)
-	$StageCompleteOverlay/Panel/VBox/MainMenuButton.pressed.connect(_on_main_menu_pressed)
+	$StageCompleteOverlay/RestartButton.pressed.connect(_on_run_restart_pressed)
+	$StageCompleteOverlay/MainMenuButton.pressed.connect(_on_main_menu_pressed)
 
 	pause_overlay.hide()
 	game_over_overlay.hide()
@@ -78,6 +79,8 @@ func _ready() -> void:
 	toast.hide()
 	tutorial_panel.hide()
 	last_sacrifice_state = GameState.sacrifice_unlocked
+	dash_icon.texture = DASH_COOLDOWN_TEXTURE
+	dash_icon.modulate.a = 0.5
 	_refresh_sacrifice_hint()
 	refresh()
 
@@ -107,12 +110,9 @@ func _update_hud(delta: float) -> void:
 
 	var distance := int(maxf(0.0, player.global_position.x) / 100.0)
 	distance_label.text = "%d m" % distance
-	if player.dash_ready():
-		dash_label.text = "Dash: Siap  [Shift]"
-		dash_label.add_theme_color_override("font_color", Color(0.55, 1.0, 0.6, 1.0))
-	else:
-		dash_label.text = "Dash: %.1f s" % player.dash_cooldown_remaining()
-		dash_label.add_theme_color_override("font_color", Color(1.0, 0.75, 0.35, 1.0))
+	var dash_ready: bool = player.dash_ready()
+	dash_icon.texture = DASH_READY_TEXTURE if dash_ready else DASH_COOLDOWN_TEXTURE
+	dash_icon.modulate.a = 1.0 if dash_ready else 0.5
 
 	if GameState.sacrifice_unlocked != last_sacrifice_state:
 		last_sacrifice_state = GameState.sacrifice_unlocked
@@ -265,7 +265,6 @@ func on_stage_completed() -> void:
 func show_ending() -> void:
 	complete_title.text = "Cibun Dewasa"
 	complete_subtitle.text = "Namun Cibun tetap meneruskan perjalanannya."
-	complete_restart.text = "Main Lagi"
 	get_tree().paused = true
 	complete_overlay.show()
 

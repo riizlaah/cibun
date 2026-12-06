@@ -4,6 +4,9 @@ const MAIN_MENU_PATH := "res://scenes/main_menu.tscn"
 const CAMERA_LEAD := 220.0
 const CAMERA_Y := 360.0
 const STAGE_COUNT := 3
+const CATCH_CAT_OFFSET := -190.0
+
+signal stage1_catch_finished
 
 @onready var player: CharacterBody2D = $Player
 @onready var world: Node2D = $World
@@ -38,6 +41,9 @@ func _ready() -> void:
 
 	if Transition.pending_intro:
 		await Transition.play_stage_intro()
+
+	if GameState.current_stage == 1 and not GameState.stage1_cat_event_done:
+		await _start_stage1_catch()
 
 	if not config.get("tutorial_steps", []).is_empty():
 		ui.start_tutorial()
@@ -79,6 +85,20 @@ func _on_main_menu_requested() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_PATH)
 
 
+func _start_stage1_catch() -> void:
+	if not is_instance_valid(player):
+		return
+
+	var cat_position := player.global_position + Vector2(CATCH_CAT_OFFSET, 0.0)
+	cat_position.y = clampf(cat_position.y, 150.0, 570.0)
+	var cat: Node2D = world.spawn_cat_at(cat_position)
+	if not is_instance_valid(cat):
+		return
+
+	GameState.trigger_stage1_catch(cat)
+	await stage1_catch_finished
+
+
 func _on_stage1_cat_caught(cat: Node) -> void:
 	if stage1_sequence:
 		return
@@ -105,6 +125,7 @@ func _on_stage1_cat_caught(cat: Node) -> void:
 
 	ui.show_toast("Sekarang tekan Q untuk melepaskan bagian tubuh.", 3.5)
 	stage1_sequence = false
+	stage1_catch_finished.emit()
 
 
 func _on_stage_completed() -> void:

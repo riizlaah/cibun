@@ -309,6 +309,11 @@ func _spawn_cat(pos: Vector2) -> void:
 	cats.append(cat)
 
 
+func spawn_cat_at(pos: Vector2) -> Node2D:
+	_spawn_cat(pos)
+	return cats[cats.size() - 1]
+
+
 func _maybe_spawn_bird() -> void:
 	if not stage_config.get("birds_enabled", false):
 		return

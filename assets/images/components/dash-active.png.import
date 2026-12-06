@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://iv02yhmbgoei"
-path="res://.godot/imported/pause-btn-clicked.png-39a40d6a0b64038096c0f1ff2dac6332.ctex"
+uid="uid://kn8xy33csxkd"
+path="res://.godot/imported/dash-active.png-5c4e48734780dd82de74bdb965ac5a14.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/images/components/pause-btn-clicked.png"
-dest_files=["res://.godot/imported/pause-btn-clicked.png-39a40d6a0b64038096c0f1ff2dac6332.ctex"]
+source_file="res://assets/images/components/dash-active.png"
+dest_files=["res://.godot/imported/dash-active.png-5c4e48734780dd82de74bdb965ac5a14.ctex"]
 
 [params]
 
