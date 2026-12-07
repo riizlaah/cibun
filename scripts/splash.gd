@@ -31,3 +31,6 @@ func _on_video_finished() -> void:
 		return
 	_finished = true
 	Transition.fade_to_scene(MENU_SCENE)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey: if event.keycode == KEY_SPACE or event.keycode == KEY_ENTER: _on_video_finished()

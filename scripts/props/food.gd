@@ -8,10 +8,10 @@ const TEXTURES := {
 	"ulat": preload("res://assets/images/foods/ulat/ulat.png"),
 }
 const BASE_SCALES := {
-	"nyamuk": Vector2(0.015, 0.015),
-	"semut": Vector2(0.015, 0.015),
-	"ngengat": Vector2(0.04, 0.04),
-	"laba-laba": Vector2(0.01, 0.01),
+	"nyamuk": Vector2(0.02, 0.02),
+	"semut": Vector2(0.02, 0.02),
+	"ngengat": Vector2(0.05, 0.05),
+	"laba-laba": Vector2(0.03, 0.03),
 	"ulat": Vector2(0.03, 0.03),
 }
 const PLAY_TOP := 150.0

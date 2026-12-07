@@ -1,9 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://wwnrvuhjgewn"]
 
-[ext_resource type="Script" path="res://scripts/splash.gd" id="1_splash"]
+[ext_resource type="Script" uid="uid://1m72ssdqlk6j" path="res://scripts/splash.gd" id="1_splash"]
 [ext_resource type="VideoStream" uid="uid://c22gexjp08nos" path="res://assets/videos/splash.ogv" id="2_video"]
 
-[node name="Splash" type="Control"]
+[node name="Splash" type="Control" unique_id=1155738698]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_splash")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1014373856]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,7 +22,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Video" type="VideoStreamPlayer" parent="."]
+[node name="Video" type="VideoStreamPlayer" parent="." unique_id=1209829016]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

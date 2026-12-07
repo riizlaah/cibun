@@ -1,56 +1,42 @@
 [gd_scene format=3 uid="uid://6g2r5kr0f0gp"]
 
 [ext_resource type="Script" uid="uid://bx3qdysxxvn6t" path="res://scripts/ui/ui.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://kn8xy33csxkd" path="res://assets/images/components/dash-active.png" id="dash_active"]
-[ext_resource type="Texture2D" uid="uid://bmh26q1wvjfan" path="res://assets/images/components/dash-default.png" id="dash_default"]
-[ext_resource type="Texture2D" uid="uid://cl3lyisy8c26p" path="res://assets/images/pause.png" id="pause_bg"]
+[ext_resource type="Texture2D" uid="uid://bi736ljhybkl3" path="res://assets/images/components/progress-bar-main.png" id="2_svq4k"]
+[ext_resource type="Texture2D" uid="uid://u810ad6j3lfv" path="res://assets/images/controls/a.png" id="3_hc5d0"]
+[ext_resource type="Texture2D" uid="uid://7h2ot1op4adt" path="res://assets/images/components/progress-bg.png" id="3_ygedu"]
+[ext_resource type="Texture2D" uid="uid://bgp76e2g4sgsk" path="res://assets/images/controls/w.png" id="4_n3vwu"]
+[ext_resource type="Texture2D" uid="uid://xeto0flq5utr" path="res://assets/images/components/filled-progress-bar.png" id="4_oopc8"]
+[ext_resource type="Texture2D" uid="uid://b1yi4l0de4861" path="res://assets/images/controls/s.png" id="5_0i47d"]
+[ext_resource type="Texture2D" uid="uid://cu1t86bqn5cap" path="res://assets/images/controls/q.png" id="6_mgwkc"]
+[ext_resource type="Texture2D" uid="uid://cs7no4x6c0v7w" path="res://assets/images/controls/esc.png" id="7_0i47d"]
+[ext_resource type="Texture2D" uid="uid://dmhlsic6586u4" path="res://assets/images/controls/shift.png" id="8_mgwkc"]
 [ext_resource type="Texture2D" uid="uid://b1h31cpiwcj41" path="res://assets/images/components/continue-btn.png" id="continue_btn"]
 [ext_resource type="Texture2D" uid="uid://iv02yhmbgoei" path="res://assets/images/components/continue-btn-clicked.png" id="continue_btn_clicked"]
-[ext_resource type="Texture2D" uid="uid://yboueb1mwhh0" path="res://assets/images/components/retry-btn.png" id="retry_btn"]
-[ext_resource type="Texture2D" uid="uid://bpocmfelg6qk3" path="res://assets/images/components/retry-btn-clicked.png" id="retry_btn_clicked"]
+[ext_resource type="Texture2D" uid="uid://bmh26q1wvjfan" path="res://assets/images/components/dash-default.png" id="dash_default"]
+[ext_resource type="Texture2D" uid="uid://c8duop60bpxg" path="res://assets/images/ending.png" id="ending_bg"]
 [ext_resource type="Texture2D" uid="uid://uinu2t5885ly" path="res://assets/images/components/main-menu-btn.png" id="menu_btn"]
 [ext_resource type="Texture2D" uid="uid://cvom2m8bw2t7r" path="res://assets/images/components/main-menu-btn-clicked.png" id="menu_btn_clicked"]
-[ext_resource type="Texture2D" uid="uid://c8duop60bpxg" path="res://assets/images/ending.png" id="ending_bg"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jd4ya"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0, 0, 0, 0.28627452)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.07, 0.09, 0.04, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.42, 0.2, 0.9)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
-bg_color = Color(0.52, 0.9, 0.32, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[ext_resource type="Texture2D" uid="uid://cl3lyisy8c26p" path="res://assets/images/pause.png" id="pause_bg"]
+[ext_resource type="Texture2D" uid="uid://yboueb1mwhh0" path="res://assets/images/components/retry-btn.png" id="retry_btn"]
+[ext_resource type="Texture2D" uid="uid://bpocmfelg6qk3" path="res://assets/images/components/retry-btn-clicked.png" id="retry_btn_clicked"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u7n8c"]
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
-bg_color = Color(0, 0, 0, 0.28627452)
+bg_color = Color(0.6, 0.6, 0.6, 0.15294118)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f5cxw"]
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
-bg_color = Color(0, 0, 0, 0.28627452)
+bg_color = Color(0.6, 0.6, 0.6, 0.13725491)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tutorial"]
 content_margin_left = 8.0
@@ -82,35 +68,61 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="GrowthPanel" type="PanelContainer" parent="HUD" unique_id=105232281]
+[node name="GrowthPanel" type="Control" parent="HUD" unique_id=1065270593]
 layout_mode = 1
+anchors_preset = 0
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 312.0
 offset_bottom = 124.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_jd4ya")
 
-[node name="VBox" type="VBoxContainer" parent="HUD/GrowthPanel" unique_id=632424309]
-layout_mode = 2
-theme_override_constants/separation = 5
+[node name="TextureRect" type="TextureRect" parent="HUD/GrowthPanel" unique_id=1344055508]
+layout_mode = 0
+offset_right = 369.0
+offset_bottom = 105.0
+texture = ExtResource("2_svq4k")
+expand_mode = 2
+stretch_mode = 6
 
-[node name="Title" type="Label" parent="HUD/GrowthPanel/VBox" unique_id=2126874898]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.96, 0.8, 1)
-theme_override_font_sizes/font_size = 18
-text = "PERTUMBUHAN"
+[node name="GrowthBar" type="TextureProgressBar" parent="HUD/GrowthPanel/TextureRect" unique_id=328657815]
+custom_minimum_size = Vector2(200, 22)
+layout_mode = 0
+offset_left = 123.0
+offset_top = 36.0
+offset_right = 323.0
+offset_bottom = 58.0
+nine_patch_stretch = true
+texture_under = ExtResource("3_ygedu")
+texture_progress = ExtResource("4_oopc8")
 
-[node name="GrowthBar" type="ProgressBar" parent="HUD/GrowthPanel/VBox" unique_id=463995946]
-custom_minimum_size = Vector2(276, 22)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
-show_percentage = false
-
-[node name="GrowthValue" type="Label" parent="HUD/GrowthPanel/VBox" unique_id=1013594902]
-layout_mode = 2
+[node name="GrowthValue" type="Label" parent="HUD/GrowthPanel/TextureRect" unique_id=1013594902]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -57.5
+offset_top = 62.0
+offset_right = -18.5
+offset_bottom = 83.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 16
 text = "0 / 100"
+
+[node name="Title" type="Label" parent="HUD/GrowthPanel/TextureRect" unique_id=2126874898]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -47.5
+offset_top = 9.0
+offset_right = 53.5
+offset_bottom = 33.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.9, 0.96, 0.8, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "PERTUMBUHAN"
 
 [node name="StatusPanel" type="PanelContainer" parent="HUD" unique_id=796164724]
 layout_mode = 1
@@ -129,12 +141,12 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="DashIcon" type="TextureRect" parent="HUD/StatusPanel/VBox" unique_id=1078832412]
+modulate = Color(1, 1, 1, 0.5)
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 texture = ExtResource("dash_default")
 expand_mode = 1
 stretch_mode = 5
-modulate = Color(1, 1, 1, 0.5)
 
 [node name="DistanceLabel" type="Label" parent="HUD/StatusPanel/VBox" unique_id=1759473689]
 layout_mode = 2
@@ -222,10 +234,10 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -320.0
-offset_top = 16.0
-offset_right = 320.0
-offset_bottom = 96.0
+offset_left = -242.0
+offset_top = 25.0
+offset_right = 242.0
+offset_bottom = 160.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_tutorial")
 
@@ -240,6 +252,12 @@ theme_override_colors/font_color = Color(0.92, 0.85, 0.45, 1)
 theme_override_font_sizes/font_size = 15
 text = "TUTORIAL 1 / 6"
 horizontal_alignment = 1
+
+[node name="Keycaps" type="HBoxContainer" parent="HUD/TutorialPanel/VBox" unique_id=1550368221]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
 
 [node name="Text" type="Label" parent="HUD/TutorialPanel/VBox" unique_id=1728300958]
 layout_mode = 2
@@ -257,9 +275,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220.0
-offset_top = 108.0
+offset_top = 166.0
 offset_right = 220.0
-offset_bottom = 142.0
+offset_bottom = 200.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.8, 1, 0.65, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.06, 0.02, 1)
@@ -269,7 +287,75 @@ text = "Checkpoint tersimpan"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Control" type="VBoxContainer" parent="HUD" unique_id=500900427]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -76.0
+offset_top = -136.0
+offset_bottom = 136.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HUD/Control" unique_id=86302348]
+layout_mode = 2
+
+[node name="TextureRect3" type="TextureRect" parent="HUD/Control/HBoxContainer" unique_id=2128250314]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_hc5d0")
+expand_mode = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/Control/HBoxContainer" unique_id=277029052]
+layout_mode = 2
+
+[node name="TextureRect2" type="TextureRect" parent="HUD/Control/HBoxContainer/VBoxContainer" unique_id=312592531]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("4_n3vwu")
+expand_mode = 1
+
+[node name="TextureRect3" type="TextureRect" parent="HUD/Control/HBoxContainer/VBoxContainer" unique_id=954293881]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("5_0i47d")
+expand_mode = 1
+
+[node name="Control" type="Control" parent="HUD/Control" unique_id=1548714671]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="TextureRect4" type="TextureRect" parent="HUD/Control" unique_id=1737983951]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("6_mgwkc")
+expand_mode = 1
+
+[node name="TextureRect5" type="TextureRect" parent="HUD/Control" unique_id=1843964419]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("7_0i47d")
+expand_mode = 1
+
+[node name="TextureRect6" type="TextureRect" parent="HUD/Control" unique_id=2948148]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("8_mgwkc")
+expand_mode = 1
+
 [node name="PauseOverlay" type="Control" parent="." unique_id=1743133033]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

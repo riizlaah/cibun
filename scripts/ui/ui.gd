@@ -8,9 +8,21 @@ signal main_menu_requested
 const DEFAULT_TUTORIAL_STEP_TIME := 3.0
 const DASH_READY_TEXTURE := preload("res://assets/images/components/dash-active.png")
 const DASH_COOLDOWN_TEXTURE := preload("res://assets/images/components/dash-default.png")
+const KEYCAP_TEXTURES := {
+	"w": preload("res://assets/images/controls/w.png"),
+	"a": preload("res://assets/images/controls/a.png"),
+	"s": preload("res://assets/images/controls/s.png"),
+	"e": preload("res://assets/images/controls/e.png"),
+	"q": preload("res://assets/images/controls/q.png"),
+	"esc": preload("res://assets/images/controls/esc.png"),
+	"shift": preload("res://assets/images/controls/shift.png"),
+}
+const KEYCAP_SIZE := Vector2(46.0, 46.0)
+const KEYCAP_WIDE_SIZE := Vector2(106.0, 46.0)
+const KEYCAP_WIDE_KEYS := ["esc", "shift"]
 
-@onready var growth_bar: ProgressBar = $HUD/GrowthPanel/VBox/GrowthBar
-@onready var growth_value: Label = $HUD/GrowthPanel/VBox/GrowthValue
+@onready var growth_bar: TextureProgressBar = $HUD/GrowthPanel/TextureRect/GrowthBar
+@onready var growth_value: Label = $HUD/GrowthPanel/TextureRect/GrowthValue
 @onready var dash_icon: TextureRect = $HUD/StatusPanel/VBox/DashIcon
 @onready var distance_label: Label = $HUD/StatusPanel/VBox/DistanceLabel
 @onready var sacrifice_label: Label = $HUD/StatusPanel/VBox/SacrificeLabel
@@ -27,6 +39,7 @@ const DASH_COOLDOWN_TEXTURE := preload("res://assets/images/components/dash-defa
 @onready var complete_overlay: Control = $StageCompleteOverlay
 @onready var tutorial_panel: PanelContainer = $HUD/TutorialPanel
 @onready var tutorial_step: Label = $HUD/TutorialPanel/VBox/StepLabel
+@onready var tutorial_keycaps: HBoxContainer = $HUD/TutorialPanel/VBox/Keycaps
 @onready var tutorial_text: Label = $HUD/TutorialPanel/VBox/Text
 @onready var complete_title: Label = $StageCompleteOverlay/Title
 @onready var complete_subtitle: Label = $StageCompleteOverlay/Subtitle
@@ -162,7 +175,35 @@ func _update_tutorial(delta: float) -> void:
 
 func _show_tutorial_step() -> void:
 	tutorial_step.text = "TUTORIAL %d / %d" % [tutorial_index + 1, tutorial_steps.size()]
-	tutorial_text.text = String(tutorial_steps[tutorial_index])
+	tutorial_text.text = String(tutorial_steps[tutorial_index][0])
+	_refresh_tutorial_keycaps(_tutorial_step_keys(tutorial_steps[tutorial_index]))
+
+
+func _tutorial_step_keys(step: Array) -> Array:
+	if step.size() < 2 or not step[1] is Array:
+		return []
+	return step[1]
+
+
+func _refresh_tutorial_keycaps(keys: Array) -> void:
+	for child in tutorial_keycaps.get_children():
+		tutorial_keycaps.remove_child(child)
+		child.queue_free()
+
+	for key in keys:
+		var key_name := String(key).to_lower()
+		if not KEYCAP_TEXTURES.has(key_name):
+			push_warning("Unknown tutorial keycap: %s" % key_name)
+			continue
+
+		var keycap := TextureRect.new()
+		keycap.texture = KEYCAP_TEXTURES[key_name]
+		keycap.custom_minimum_size = KEYCAP_WIDE_SIZE if KEYCAP_WIDE_KEYS.has(key_name) else KEYCAP_SIZE
+		keycap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		keycap.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tutorial_keycaps.add_child(keycap)
+
+	tutorial_keycaps.visible = tutorial_keycaps.get_child_count() > 0
 
 
 func stop_tutorial() -> void:
